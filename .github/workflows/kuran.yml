@@ -64,10 +64,31 @@ jobs:
             sleep 30
             adb shell screencap -p /sdcard/ekran.png
             adb pull /sdcard/ekran.png ekran.png
-            adb shell input tap 160 140
+            adb shell input tap 160 360
+            sleep 3
+            adb shell input tap 160 200
             sleep 6
             adb shell screencap -p /sdcard/ekran2.png
             adb pull /sdcard/ekran2.png ekran2.png
+            adb shell input swipe 160 500 160 150 300
+            sleep 2
+            adb shell screencap -p /sdcard/ekran3.png
+            adb pull /sdcard/ekran3.png ekran3.png
+            adb shell input keyevent 4
+            sleep 3
+            adb shell input tap 223 610
+            sleep 3
+            adb shell screencap -p /sdcard/ekran4.png
+            adb pull /sdcard/ekran4.png ekran4.png
+            adb shell input tap 31 610
+            sleep 2
+            adb shell input tap 96 610
+            sleep 2
+            adb shell input tap 160 150
+            adb shell input text "rahmet"
+            sleep 4
+            adb shell screencap -p /sdcard/ekran5.png
+            adb pull /sdcard/ekran5.png ekran5.png
             adb logcat -d > logcat.txt
             echo "=====KONTROL====="
             grep -E "FATAL EXCEPTION|Caused by|chromium.*(Uncaught|Error)|E flutter" logcat.txt | head -60 || true
@@ -76,7 +97,7 @@ jobs:
         if: always()
         working-directory: .
         run: |
-          mkdir -p /tmp/out && cp kuran/ekran.png kuran/ekran2.png /tmp/out/ 2>/dev/null || true
+          mkdir -p /tmp/out && cp kuran/ekran*.png /tmp/out/ 2>/dev/null || true
           cd /tmp/out && git init -q && git checkout -q -b kuran-test
           git -c user.name=ci -c user.email=ci@example.com add -A && git -c user.name=ci -c user.email=ci@example.com commit -qm sonuc || true
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" kuran-test || true
