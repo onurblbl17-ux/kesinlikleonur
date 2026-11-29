@@ -16,9 +16,12 @@
 @font-face{font-family:Barlow;src:url(fonts/Barlow-SemiBold.ttf);font-weight:600}
 @font-face{font-family:BarlowC;src:url(fonts/BarlowCondensed-Bold.ttf);font-weight:700}
 :root{color-scheme:light dark;
---bg:light-dark(#f4f5f2,#0b120f);--page:light-dark(#ffffff,#121c18);--ink:light-dark(#17201c,#e8ece9);--mut:light-dark(#5d6a64,#9aaba3);
---line:light-dark(#e1e6e2,#24332c);--g:#0f4d3a;--g2:light-dark(#0f4d3a,#5fc79d);--gold:#c9a227;--gold-ink:#3a2c00;--fs:1}
+--bg:var(--ld0);--page:var(--ld1);--ink:var(--ld2);--mut:var(--ld3);
+--line:var(--ld4);--g:#0f4d3a;--g2:var(--ld5);--gold:#c9a227;--gold-ink:#3a2c00;--fs:1}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{--ld0:#f4f5f2;--ld1:#ffffff;--ld2:#17201c;--ld3:#5d6a64;--ld4:#e1e6e2;--ld5:#0f4d3a;--ld6:#fbf6e3}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ld0:#0b120f;--ld1:#121c18;--ld2:#e8ece9;--ld3:#9aaba3;--ld4:#24332c;--ld5:#5fc79d;--ld6:#1f2a1f}}
+:root[data-theme=dark]{--ld0:#0b120f;--ld1:#121c18;--ld2:#e8ece9;--ld3:#9aaba3;--ld4:#24332c;--ld5:#5fc79d;--ld6:#1f2a1f}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
@@ -80,7 +83,7 @@ label.lb{display:block;font-size:14px;font-weight:600;color:var(--mut);margin:12
 #rbody .in{max-width:720px;margin:0 auto}
 .bism{text-align:center;font:calc(30px*var(--fs))/2 Amiri,serif;color:var(--g2);padding:18px 0 6px;border-bottom:1px solid var(--line)}
 .ay{padding:16px 0;border-bottom:1px solid var(--line);scroll-margin-top:8px}
-.ay.playing{background:light-dark(#fbf6e3,#1f2a1f);margin:0 -16px;padding:16px}
+.ay.playing{background:var(--ld6);margin:0 -16px;padding:16px}
 .ah{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .ah .badge{width:36px;height:36px;font-size:15px}
 .acts{display:flex;gap:4px}

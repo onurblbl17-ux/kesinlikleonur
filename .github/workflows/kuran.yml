@@ -84,7 +84,7 @@ jobs:
             sleep 2
             adb shell input tap 96 610
             sleep 2
-            adb shell input tap 160 150
+            adb shell input tap 140 210
             adb shell input text "rahmet"
             sleep 4
             adb shell screencap -p /sdcard/ekran5.png

@@ -17,11 +17,14 @@
 @font-face{font-family:"Barlow Condensed";src:url(fonts/BarlowCondensed-Bold.ttf);font-weight:700}
 @font-face{font-family:"Barlow Condensed";src:url(fonts/BarlowCondensed-ExtraBold.ttf);font-weight:800}
 :root{color-scheme:light dark;
---bg:light-dark(#f2f3f5,#0f1115);--card:light-dark(#fff,#191c22);--ink:light-dark(#15171b,#eceef2);
---mut:light-dark(#5b616c,#9aa1ad);--line:light-dark(#dfe2e7,#2a2e37);
---s:#f2a900;--s-ink:#2a1d00;--a:#e8602c;--a-ink:#fff;--g:#2d3a8f;--g-ink:#fff;--i:light-dark(#d9dce2,#353a44);--i-ink:light-dark(#3a3f48,#d5d9e0);
+--bg:var(--ld0);--card:var(--ld1);--ink:var(--ld2);
+--mut:var(--ld3);--line:var(--ld4);
+--s:#f2a900;--s-ink:#2a1d00;--a:#e8602c;--a-ink:#fff;--g:#2d3a8f;--g-ink:#fff;--i:var(--ld5);--i-ink:var(--ld6);
 --y:#2e7d32;--y-ink:#fff;--r:#8e24aa;--r-ink:#fff;--hol:#d32f2f;--acc:#f2a900}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{--ld0:#f2f3f5;--ld1:#fff;--ld2:#15171b;--ld3:#5b616c;--ld4:#dfe2e7;--ld5:#d9dce2;--ld6:#3a3f48}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ld0:#0f1115;--ld1:#191c22;--ld2:#eceef2;--ld3:#9aa1ad;--ld4:#2a2e37;--ld5:#353a44;--ld6:#d5d9e0}}
+:root[data-theme=dark]{--ld0:#0f1115;--ld1:#191c22;--ld2:#eceef2;--ld3:#9aa1ad;--ld4:#2a2e37;--ld5:#353a44;--ld6:#d5d9e0}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 h1,h2,.big,.mon{font-family:"Barlow Condensed",Barlow,sans-serif}
