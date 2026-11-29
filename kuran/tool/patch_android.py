@@ -39,7 +39,12 @@ receivers = """        <service android:name="com.ryanheise.audioservice.AudioSe
 """
 if "POST_NOTIFICATIONS" not in s:
     assert "<application" in s
-    s = s.replace("<application", perms + "    <application", 1)
+    s = s.replace("<application", perms + """    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+""" + "    <application", 1)
     assert "</application>" in s
     s = s.replace("</application>", receivers + "    </application>", 1)
 s = re.sub(r'android:label="[^"]*"', 'android:label="Kur\u2019an-ı Kerim"', s, count=1)

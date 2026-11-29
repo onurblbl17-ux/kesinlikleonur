@@ -141,6 +141,17 @@ class _HomePageState extends State<HomePage> {
         _audio.command(Map<String, dynamic>.from(audio));
         return;
       }
+      if (data['ttsVoices'] == true) {
+        _audio.voices().then((v) {
+          _controller.runJavaScript('window.ttsVoices && window.ttsVoices(${jsonEncode(v)})');
+        });
+        return;
+      }
+      final test = data['ttsTest'];
+      if (test is Map) {
+        _audio.test(Map<String, dynamic>.from(test));
+        return;
+      }
     } catch (_) {
       return;
     }

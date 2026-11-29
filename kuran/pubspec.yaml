@@ -15,6 +15,7 @@ dependencies:
   timezone: ^0.10.0
   just_audio: any
   just_audio_background: ^0.0.1-beta.15
+  flutter_tts: any
 
 dev_dependencies:
   flutter_launcher_icons: ^0.14.1

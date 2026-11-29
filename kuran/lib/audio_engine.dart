@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 
@@ -8,8 +9,107 @@ import 'package:just_audio_background/just_audio_background.dart';
 class AudioEngine {
   AudioEngine(this.emit) {
     player.playingStream.listen((playing) {
-      if (items.isNotEmpty && !_done) _emit(playing ? 'playing' : 'paused');
+      if (items.isNotEmpty && !_done && !inTts) _emit(playing ? 'playing' : 'paused');
     });
+    _initTts();
+  }
+
+  final FlutterTts tts = FlutterTts();
+  bool mealOn = false;
+  String voice = '';
+  String voiceLocale = 'tr-TR';
+  double rate = 0.45;
+  double pitch = 0.85;
+  bool inTts = false;
+  bool _paused = false;
+  Completer<void>? _ttsDone;
+  Completer<void>? _resume;
+
+  Future<void> _initTts() async {
+    void done() {
+      final c = _ttsDone;
+      if (c != null && !c.isCompleted) c.complete();
+    }
+    tts.setCompletionHandler(done);
+    tts.setCancelHandler(done);
+    tts.setErrorHandler((_) => done());
+    try {
+      await tts.awaitSpeakCompletion(false);
+      await tts.setLanguage('tr-TR');
+    } catch (_) {}
+  }
+
+  Future<void> _applyTts() async {
+    try {
+      await tts.setLanguage(voiceLocale.isEmpty ? 'tr-TR' : voiceLocale);
+      if (voice.isNotEmpty) {
+        await tts.setVoice({'name': voice, 'locale': voiceLocale.isEmpty ? 'tr-TR' : voiceLocale});
+      }
+      await tts.setSpeechRate(rate);
+      await tts.setPitch(pitch);
+    } catch (_) {}
+  }
+
+  /// Telefondaki Türkçe sesleri listeler.
+  Future<List<Map<String, String>>> voices() async {
+    try {
+      final list = await tts.getVoices;
+      final out = <Map<String, String>>[];
+      for (final v in (list as List)) {
+        final m = Map<String, dynamic>.from(v as Map);
+        final loc = '${m['locale'] ?? ''}';
+        if (loc.toLowerCase().startsWith('tr')) {
+          out.add({'name': '${m['name'] ?? ''}', 'locale': loc});
+        }
+      }
+      return out;
+    } catch (_) {
+      return [];
+    }
+  }
+
+  /// Ayar ekranındaki "Dene" düğmesi için.
+  Future<void> test(Map<String, dynamic> m) async {
+    _readTts(m);
+    await _applyTts();
+    await tts.stop();
+    await tts.speak('${m['text'] ?? 'Rahmân ve Rahîm olan Allah\'ın adıyla.'}');
+  }
+
+  void _readTts(Map<String, dynamic> t) {
+    voice = '${t['voice'] ?? ''}';
+    voiceLocale = '${t['locale'] ?? 'tr-TR'}';
+    rate = (t['rate'] as num?)?.toDouble() ?? 0.45;
+    pitch = (t['pitch'] as num?)?.toDouble() ?? 0.85;
+  }
+
+  Future<void> _speak(String text, int my) async {
+    if (text.trim().isEmpty) return;
+    while (my == _token) {
+      inTts = true;
+      _emit(_paused ? 'paused' : 'playing');
+      if (!_paused) {
+        final c = Completer<void>();
+        _ttsDone = c;
+        _wait = c;
+        try {
+          await tts.speak(text);
+        } catch (_) {
+          if (!c.isCompleted) c.complete();
+        }
+        await c.future;
+      }
+      if (my != _token) break;
+      if (_paused) {
+        final r = Completer<void>();
+        _resume = r;
+        _wait = r;
+        await r.future;
+        continue;
+      }
+      break;
+    }
+    inTts = false;
   }
 
   final void Function(Map<String, dynamic>) emit;
@@ -29,7 +129,7 @@ class AudioEngine {
   Completer<void>? _wait;
 
   void _emit(String state) =>
-      emit({'state': state, 'k': k, 'rep': rep, 'round': round, 'gap': inGap});
+      emit({'state': state, 'k': k, 'rep': rep, 'round': round, 'gap': inGap, 'tts': inTts});
 
   Future<void> command(Map<String, dynamic> m) async {
     final cmd = m['cmd'];
@@ -43,17 +143,38 @@ class AudioEngine {
       rounds = (m['rounds'] as num?)?.toInt() ?? 1;
       gap = '${m['gap'] ?? '0'}';
       spd = (m['spd'] as num?)?.toDouble() ?? 1;
+      final t = m['tts'];
+      if (t is Map) {
+        final tm = Map<String, dynamic>.from(t);
+        mealOn = tm['on'] == true;
+        _readTts(tm);
+        await _applyTts();
+      } else {
+        mealOn = false;
+      }
+      _paused = false;
       k = ((m['k'] as num?)?.toInt() ?? 0).clamp(0, items.length - 1);
       rep = 0;
       round = 0;
       _restart();
     } else if (cmd == 'pause') {
+      _paused = true;
+      if (inTts) {
+        await tts.stop();
+        _emit('paused');
+      }
       await player.pause();
     } else if (cmd == 'resume') {
-      if (items.isNotEmpty) player.play();
+      _paused = false;
+      final r = _resume;
+      if (r != null && !r.isCompleted) r.complete();
+      if (items.isNotEmpty && !inTts) player.play();
+      if (inTts) _emit('playing');
     } else if (cmd == 'stop') {
       _token++;
       _cancelWait();
+      if (inTts) await tts.stop();
+      inTts = false;
       items = [];
       inGap = false;
       await player.stop();
@@ -78,6 +199,9 @@ class AudioEngine {
   void _restart() {
     _token++;
     _cancelWait();
+    if (inTts) tts.stop();
+    inTts = false;
+    _paused = false;
     _done = false;
     inGap = false;
     _run(_token);
@@ -151,6 +275,10 @@ class AudioEngine {
         inGap = false;
       }
 
+      if (mealOn && rep >= per - 1) {
+        await _speak('${it['meal'] ?? ''}', my);
+        if (my != _token) return;
+      }
       rep++;
       if (rep < per) continue;
       rep = 0;

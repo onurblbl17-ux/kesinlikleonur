@@ -115,7 +115,7 @@ label.lb{display:block;font-size:14px;font-weight:600;color:var(--mut);margin:12
 .score{font:700 44px/1 BarlowC,sans-serif;color:var(--g2)}
 .lvl{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 8px;background:var(--line);color:var(--ink)}
 .lvl.due{background:var(--gold);color:var(--gold-ink)}
-.app-only{display:none}.is-app .app-only{display:block}
+.app-only{display:none}.is-app .app-only{display:block}.is-app label.tog.app-only{display:flex!important}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
@@ -191,6 +191,7 @@ label.lb{display:block;font-size:14px;font-weight:600;color:var(--mut);margin:12
         <div><label class="lb" for="hzGap">Ayetten sonra</label><select id="hzGap"><option value="0">Bekleme yok</option><option value="2">2 sn bekle</option><option value="5">5 sn bekle</option><option value="echo">Ben tekrar edeyim (ayet kadar bekle)</option></select></div>
         <div><label class="lb" for="hzSpd">Okuma hızı</label><select id="hzSpd"><option value="0.75">Yavaş (0,75×)</option><option value="0.9">Biraz yavaş (0,9×)</option><option value="1">Normal</option></select></div>
       </div>
+      <label class="tog app-only" style="display:none" id="hzMealWrap"><input type="checkbox" id="hzMeal"> Her ayetin son tekrarından sonra meali de sesli oku</label>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
         <button class="btn" id="hzListen">Dinleyerek çalış</button>
         <button class="btn ghost" id="hzTest">Kendini sına</button>
@@ -240,6 +241,18 @@ label.lb{display:block;font-size:14px;font-weight:600;color:var(--mut);margin:12
       <label class="lb" for="rec">Hafız</label>
       <select id="rec"></select>
       <label class="tog"><input type="checkbox" id="auto"> Dinlerken sonraki ayete geç</label>
+    </div>
+    <div class="card app-only">
+      <h2>Meal seslendirme</h2>
+      <label class="tog"><input type="checkbox" id="mealTts"> Dinlerken her ayetten sonra meali de sesli oku</label>
+      <label class="lb" for="ttsVoice">Ses</label>
+      <select id="ttsVoice"><option value="">Telefonun varsayılan Türkçe sesi</option></select>
+      <label class="lb" for="ttsRate">Okuma hızı <span class="mut" id="ttsRateV"></span></label>
+      <input id="ttsRate" type="range" min="0.25" max="0.7" step="0.01">
+      <label class="lb" for="ttsPitch">Ses tonu <span class="mut" id="ttsPitchV"></span></label>
+      <input id="ttsPitch" type="range" min="0.5" max="1.3" step="0.01">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn ghost" id="ttsTest">Sesi dene</button><button class="btn ghost" id="ttsDeep">Kalın anlatıcı sesi</button></div>
+      <p class="mut" style="margin-bottom:0" id="ttsInfo">Ses tonunu düşürdükçe ses kalınlaşır. Daha çok ses için telefonda Ayarlar → Erişilebilirlik → Metin okuma çıkışı → Google Konuşma Hizmetleri'nden Türkçe ses paketlerini indirebilirsin.</p>
     </div>
     <div class="card app-only">
       <h2>Ayet hatırlatıcı</h2>
@@ -335,7 +348,7 @@ const ARD=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const IS_APP=!!window.VardiyamApp;if(IS_APP)document.body.classList.add('is-app');
 
 const KEY='kuran-v1';
-const defaults=()=>({last:null,marks:[],rec:RECS[0][0],fs:1,showTr:true,showMl:true,auto:true,city:null,off:{imsak:0,gunes:-7,ogle:5,ikindi:4,aksam:7,yatsi:0},ez:{imsak:false,gunes:false,ogle:true,ikindi:true,aksam:true,yatsi:true},ezPre:0,daily:true,dailyT:'09:00',dailyE:'21:00',dailyN:3,dailySrc:'all',seqStart:0,seqDay:0,hz:{items:[],rep:3,rnd:1,gap:'0',spd:'1'},hzRemind:true,hzRemindT:'20:00'});
+const defaults=()=>({last:null,marks:[],rec:RECS[0][0],fs:1,showTr:true,showMl:true,auto:true,city:null,off:{imsak:0,gunes:-7,ogle:5,ikindi:4,aksam:7,yatsi:0},ez:{imsak:false,gunes:false,ogle:true,ikindi:true,aksam:true,yatsi:true},ezPre:0,daily:true,dailyT:'09:00',dailyE:'21:00',dailyN:3,dailySrc:'all',seqStart:0,seqDay:0,hz:{items:[],rep:3,rnd:1,gap:'0',spd:'1',meal:true},mealTts:true,ttsVoice:'',ttsLocale:'tr-TR',ttsRate:0.45,ttsPitch:0.82,hzRemind:true,hzRemindT:'20:00'});
 let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){st=null}
 st=Object.assign(defaults(),st||{});st.off=Object.assign(defaults().off,st.off);st.ez=Object.assign(defaults().ez,st.ez);st.hz=Object.assign(defaults().hz,st.hz);if(!Array.isArray(st.hz.items))st.hz.items=[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
@@ -465,12 +478,13 @@ const au=$('au');let playing=-1,playAll=false,mode='read';
 /* telefonda ses Android'in kendi oynatıcısında çalar (ekran kapalıyken de devam eder) */
 const NATIVE=IS_APP;let NQ=null,nPaused=false;
 const nSend=o=>{try{window.VardiyamApp.postMessage(JSON.stringify({audio:o}))}catch(e){}};
-const nItem=i=>{const[s,a]=ref(i);return{i,url:'https://everyayah.com/data/'+st.rec+'/'+String(s+1).padStart(3,'0')+String(a).padStart(3,'0')+'.mp3',title:NAMES[s]+' Sûresi · '+a+'. ayet',sub:recName()}};
+const nItem=i=>{const[s,a]=ref(i);return{i,url:'https://everyayah.com/data/'+st.rec+'/'+String(s+1).padStart(3,'0')+String(a).padStart(3,'0')+'.mp3',title:NAMES[s]+' Sûresi · '+a+'. ayet',sub:recName(),meal:A[i][2]}};
+const ttsCfg=on=>({on:!!on,voice:st.ttsVoice,locale:st.ttsLocale||'tr-TR',rate:+st.ttsRate,pitch:+st.ttsPitch});
 const recName=()=>(RECS.find(r=>r[0]===st.rec)||RECS[0])[1];
 function play(i,all){
   if(mode==='hifz')hzStop();mode='read';au.playbackRate=1;
   if(NATIVE){const[s0]=ref(i),end=START[s0]+S[s0][2]-1,list=[];playAll=all||st.auto;for(let x=i;x<=(playAll?end:i);x++)list.push(x);
-    NQ=list;playing=i;nPaused=false;nSend({cmd:'start',items:list.map(nItem),per:1,rounds:1,gap:'0',spd:1});readerUI(i);return}
+    NQ=list;playing=i;nPaused=false;nSend({cmd:'start',items:list.map(nItem),per:1,rounds:1,gap:'0',spd:1,tts:ttsCfg(st.mealTts)});readerUI(i);return}
   const[s,a]=ref(i);playing=i;playAll=all||st.auto;
   au.src='https://everyayah.com/data/'+st.rec+'/'+String(s+1).padStart(3,'0')+String(a).padStart(3,'0')+'.mp3';
   au.play().catch(()=>{toast('Ses açılamadı. İnternet bağlantını kontrol et.');stopAudio()});
@@ -486,9 +500,9 @@ function readerUI(i){const[s,a]=ref(i);document.querySelectorAll('.ay.playing').
   $('pname').textContent=NAMES[s]+' · '+a+'. ayet';$('prec').textContent=recName();$('player').classList.add('on');setPP(!nPaused)}
 window.nativeAudio=m=>{
   if(mode==='read'&&NQ){if(m.state==='done'){stopUI();toast('Sure bitti');return}if(m.state==='error'){toast('Ses açılamadı. İnternet bağlantını kontrol et.');stopAudio();return}
-    nPaused=m.state==='paused';const i=NQ[m.k];if(i!=null){playing=i;readerUI(i)}return}
+    nPaused=m.state==='paused';const i=NQ[m.k];if(i!=null){playing=i;readerUI(i);if(m.tts)$('prec').textContent='Meal okunuyor'}return}
   if(mode==='hifz'&&HQ){if(m.state==='error'){toast('Ses açılamadı. İnternet bağlantını kontrol et.');HQ.paused=true;hzRender();return}
-    HQ.i=m.k;HQ.rep=m.rep;HQ.round=m.round;HQ.paused=m.state==='paused';HQ.waiting=!!m.gap&&m.state!=='paused';
+    HQ.i=m.k;HQ.rep=m.rep;HQ.round=m.round;HQ.paused=m.state==='paused';HQ.waiting=!!m.gap&&m.state!=='paused';HQ.tts=!!m.tts;
     if(m.state==='done'){hzFinish();return}hzRender();return}
 };
 const nextAyah=()=>{if(playing<0)return;const[s]=ref(playing),end=START[s]+S[s][2]-1;if(playing<end)play(playing+1,playAll);else{stopAudio();toast('Sure bitti')}};
@@ -593,7 +607,7 @@ function hzStart(s,f,t,item){
   mode='hifz';$('hifz').classList.add('on');$('hDone').innerHTML='';hzPlay();
 }
 function hzPlay(){if(!HQ)return;clearTimeout(HQ.timer);HQ.waiting=false;HQ.paused=false;HQ.done=false;$('hDone').innerHTML='';mode='hifz';
-  if(NATIVE){nSend({cmd:'start',items:HQ.list.map(a=>nItem(START[HQ.s]+a-1)),per:HQ.per,rounds:HQ.rounds,gap:HQ.gap,spd:HQ.spd,k:HQ.i});hzRender();return}
+  if(NATIVE){nSend({cmd:'start',items:HQ.list.map(a=>nItem(START[HQ.s]+a-1)),per:HQ.per,rounds:HQ.rounds,gap:HQ.gap,spd:HQ.spd,k:HQ.i,tts:ttsCfg(st.hz.meal)});hzRender();return}
   au.src=aUrl(HQ.s,HQ.list[HQ.i]);au.defaultPlaybackRate=HQ.spd;au.playbackRate=HQ.spd;
   au.play().catch(()=>{toast('Ses açılamadı. İnternet bağlantını kontrol et.');hzPause()});hzRender()}
 au.addEventListener('loadedmetadata',()=>{if(mode==='hifz'&&HQ)au.playbackRate=HQ.spd});
@@ -613,7 +627,7 @@ function hzRender(){if(!HQ)return;const a=HQ.list[HQ.i],gi=START[HQ.s]+a-1,x=A[g
   $('hCount').innerHTML='<span>Ayet '+(HQ.i+1)+' / '+HQ.list.length+'</span><span>Tekrar '+(HQ.rep+1)+' / '+HQ.per+'</span><span>Tur '+(HQ.round+1)+(HQ.rounds?' / '+HQ.rounds:'')+'</span>';
   $('hChips').innerHTML=HQ.list.map((n,k)=>'<button data-k="'+k+'" class="'+(k===HQ.i?'on':'')+'">'+n+'</button>').join('');
   $('hCard').innerHTML='<div class="ah"><span class="badge">'+a+'</span>'+(x[5]?'<span class="sj">Secde ayeti</span>':'')+'</div><p class="ar" lang="ar">'+esc(x[0])+' <span>۝'+ARD(a)+'</span></p><p class="tr">'+esc(x[1])+'</p><p class="ml">'+esc(x[2])+'</p>';
-  $('hState').textContent=HQ.done?'Bitti':HQ.paused?'Duraklatıldı':HQ.waiting?(HQ.gap==='echo'?'Sıra sende, ezberden oku':'Bekleniyor…'):'Okunuyor';
+  $('hState').textContent=HQ.done?'Bitti':HQ.paused?'Duraklatıldı':HQ.tts?'Meal okunuyor':HQ.waiting?(HQ.gap==='echo'?'Sıra sende, ezberden oku':'Bekleniyor…'):'Okunuyor';
   $('hRec').textContent=recName()+(HQ.spd!==1?' · '+String(HQ.spd).replace('.',',')+'×':'');
   $('hPP').innerHTML='<svg><use href="#'+(HQ.paused?'i-play':'i-pause')+'"/></svg>';$('hPP').setAttribute('aria-label',HQ.paused?'Devam et':'Duraklat');
   const c=$('hChips').querySelector('.on');if(c&&c.scrollIntoView)c.scrollIntoView({block:'nearest'})}
@@ -652,11 +666,29 @@ $('tPlay').onclick=()=>{if(!TQ)return;const n=TQ.t-TQ.f+1;if(TQ.i>=n)return;stop
 
 /* ---------- ayarlar ---------- */
 $('rec').innerHTML=RECS.map(r=>'<option value="'+r[0]+'">'+esc(r[1])+'</option>').join('');
-function renderSet(){$('fs').value=st.fs;$('showTr').checked=st.showTr;$('showMl').checked=st.showMl;$('rec').value=st.rec;$('auto').checked=st.auto;$('daily').checked=st.daily;$('dailyT').value=st.dailyT;$('dailyE').value=st.dailyE;$('dailyN').value=String(st.dailyN);$('dailySrc').value=st.dailySrc;dailyInfo();$('hzRem').checked=st.hzRemind;$('hzRemT').value=st.hzRemindT}
+function renderSet(){ttsUI();$('fs').value=st.fs;$('showTr').checked=st.showTr;$('showMl').checked=st.showMl;$('rec').value=st.rec;$('auto').checked=st.auto;$('daily').checked=st.daily;$('dailyT').value=st.dailyT;$('dailyE').value=st.dailyE;$('dailyN').value=String(st.dailyN);$('dailySrc').value=st.dailySrc;dailyInfo();$('hzRem').checked=st.hzRemind;$('hzRemT').value=st.hzRemindT}
 $('fs').oninput=e=>{st.fs=+e.target.value;applyRead();save()};
 $('showTr').onchange=e=>{st.showTr=e.target.checked;applyRead();save()};
 $('showMl').onchange=e=>{st.showMl=e.target.checked;applyRead();save()};
 $('rec').onchange=e=>{st.rec=e.target.value;save()};
+let VOICES=[];
+function ttsUI(){$('mealTts').checked=st.mealTts;$('ttsRate').value=st.ttsRate;$('ttsPitch').value=st.ttsPitch;
+  $('ttsRateV').textContent=(+st.ttsRate<0.4?'(yavaş)':+st.ttsRate>0.55?'(hızlı)':'(normal)');$('ttsPitchV').textContent=(+st.ttsPitch<0.8?'(kalın)':+st.ttsPitch>1.05?'(ince)':'(orta)');
+  $('ttsVoice').innerHTML='<option value="">Telefonun varsayılan Türkçe sesi</option>'+VOICES.map((v,i)=>'<option value="'+i+'">'+esc(v.label)+'</option>').join('');
+  const k=VOICES.findIndex(v=>v.name===st.ttsVoice);$('ttsVoice').value=k>=0?String(k):'';$('hzMeal').checked=!!st.hz.meal}
+window.ttsVoices=list=>{const seen={};let n=0;
+  VOICES=(list||[]).filter(v=>v&&v.name&&!seen[v.name]&&(seen[v.name]=1)).map(v=>{const net=/network/i.test(v.name),nm=v.name.toLowerCase();n++;
+    return{name:v.name,locale:v.locale||'tr-TR',label:'Türkçe ses '+n+(net?' (internetli, daha doğal)':' (internetsiz)')}});
+  ttsUI();$('ttsInfo').textContent=VOICES.length?VOICES.length+' Türkçe ses bulundu. Hoşuna giden kalın bir ses bulmak için birkaçını "Sesi dene" ile dinleyip seç; ses tonunu sola çektikçe ses kalınlaşır.':'Telefonunda Türkçe ses bulunamadı. Ayarlar → Erişilebilirlik → Metin okuma çıkışı bölümünden Google Konuşma Hizmetleri\'ni seçip Türkçe ses paketini indir.'};
+$('mealTts').onchange=e=>{st.mealTts=e.target.checked;save()};
+$('hzMeal').onchange=e=>{st.hz.meal=e.target.checked;save()};
+$('ttsVoice').onchange=e=>{const v=VOICES[+e.target.value];st.ttsVoice=v?v.name:'';st.ttsLocale=v?v.locale:'tr-TR';save()};
+$('ttsRate').oninput=e=>{st.ttsRate=+e.target.value;save();ttsUI()};
+$('ttsPitch').oninput=e=>{st.ttsPitch=+e.target.value;save();ttsUI()};
+$('ttsTest').onclick=()=>{const i=st.last!=null?st.last:0;nSend0({ttsTest:Object.assign(ttsCfg(true),{text:A[i]?A[i][2]:''})})};
+$('ttsDeep').onclick=()=>{st.ttsRate=0.42;st.ttsPitch=0.72;save();ttsUI();nSend0({ttsTest:Object.assign(ttsCfg(true),{text:'Rahmân ve Rahîm olan Allah\'ın adıyla.'})})};
+function nSend0(o){try{window.VardiyamApp.postMessage(JSON.stringify(o))}catch(e){}}
+if(IS_APP){$('hzMealWrap').style.display='';nSend0({ttsVoices:true})}
 $('auto').onchange=e=>{st.auto=e.target.checked;save()};
 function dailyInfo(){const sl=slotTimes(new Date()).map(hhmm);$('dailyInfo').textContent=st.daily?'Her gün '+sl.join(', ')+' saatlerinde bir ayet ve meali gelir. Bildirime dokununca ayet açılır.':'Ayet hatırlatıcı kapalı.';$('dailyE').disabled=(+st.dailyN||1)===1}
 $('daily').onchange=e=>{st.daily=e.target.checked;save();sync();dailyInfo()};
