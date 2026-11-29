@@ -45,6 +45,10 @@ if kts.exists():
         assert "compileOptions {" in g, "compileOptions bulunamadı"
         g = g.replace("compileOptions {", "compileOptions {\n        isCoreLibraryDesugaringEnabled = true", 1)
         g += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
+    if "isMinifyEnabled" not in g:
+        anchor = 'signingConfig = signingConfigs.getByName("debug")'
+        assert anchor in g, "release signingConfig bulunamadı"
+        g = g.replace(anchor, anchor + "\n            isMinifyEnabled = false\n            isShrinkResources = false", 1)
     kts.write_text(g)
 elif groovy.exists():
     g = groovy.read_text()
@@ -52,6 +56,10 @@ elif groovy.exists():
         assert "compileOptions {" in g, "compileOptions bulunamadı"
         g = g.replace("compileOptions {", "compileOptions {\n        coreLibraryDesugaringEnabled true", 1)
         g += "\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'\n}\n"
+    if "minifyEnabled" not in g:
+        anchor = "signingConfig signingConfigs.debug"
+        assert anchor in g, "release signingConfig bulunamadı"
+        g = g.replace(anchor, anchor + "\n            minifyEnabled false\n            shrinkResources false", 1)
     groovy.write_text(g)
 else:
     sys.exit("build.gradle bulunamadı")

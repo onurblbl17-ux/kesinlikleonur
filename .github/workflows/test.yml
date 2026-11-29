@@ -3,6 +3,9 @@ name: Emülatörde dene
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -45,6 +48,13 @@ jobs:
             echo "=====CRASH====="
             grep -E "FATAL EXCEPTION|AndroidRuntime|Caused by|at [a-z]+\\.|E flutter|chromium|vardiyam" logcat.txt | head -150 || true
             echo "=====END====="
+      - name: Ekran görüntüsünü test-sonuc dalına koy
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp ekran.png /tmp/out/ 2>/dev/null || true
+          cd /tmp/out && git init -q && git checkout -q -b test-sonuc
+          git -c user.name=ci -c user.email=ci@example.com add -A && git -c user.name=ci -c user.email=ci@example.com commit -qm sonuc || true
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" test-sonuc || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
