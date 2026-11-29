@@ -48,7 +48,7 @@ input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--g);f
 input[type=range]{padding:0;accent-color:var(--g);border:0;background:none}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .list{list-style:none;margin:0;padding:0;background:var(--page);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.list li{border-top:1px solid var(--line)}.list li:first-child{border-top:0}
+.list:empty{display:none}.list li{border-top:1px solid var(--line)}.list li:first-child{border-top:0}
 .row-b{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:60px}
 .badge{flex:none;width:40px;height:40px;display:grid;place-items:center;font:700 16px BarlowC,sans-serif;color:var(--g2);position:relative}
 .badge::before{content:"";position:absolute;inset:4px;border:2px solid var(--gold);transform:rotate(45deg);border-radius:4px}
@@ -548,7 +548,7 @@ function renderHifz(){
     $('hzRep').value=String(st.hz.rep);$('hzRnd').value=String(st.hz.rnd);$('hzGap').value=String(st.hz.gap);$('hzSpd').value=String(st.hz.spd)}
   const mem=hzMem(),tot=mem.size;let amme=0;mem.forEach(i=>{if(A[i][3]===30)amme++});
   $('hzTotal').textContent=tot+' ayet ezberinde';$('hzBar').style.width=(tot/A.length*100).toFixed(2)+'%';
-  $('hzSub').textContent='Tüm Kur\'an\'ın %'+(tot/A.length*100).toFixed(1)+' kadarı · Amme cüzü: '+amme+' / '+AMME+' ayet';
+  $('hzSub').textContent='Tüm Kur\'an\'ın %'+(tot/A.length*100).toFixed(1).replace('.',',')+' kadarı · Amme cüzü: '+amme+' / '+AMME+' ayet';
   const end=sod(Date.now())+DAY,items=st.hz.items.map((x,k)=>({x,k}));
   const due=items.filter(o=>o.x.due<end).sort((a,b)=>a.x.due-b.x.due);
   $('hzDueInfo').textContent=st.hz.items.length?(due.length?due.length+' grubun tekrar zamanı geldi. Önce dinle, sonra kendini sına.':'Bugün tekrar edilecek bir şey yok. Yeni bir yer çalışabilirsin.'):'Ezberlediğin yerleri buraya ekle; unutmaman için zamanı gelince tekrar ettireyim.';
