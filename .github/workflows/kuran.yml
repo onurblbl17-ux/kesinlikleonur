@@ -89,6 +89,14 @@ jobs:
             sleep 4
             adb shell screencap -p /sdcard/ekran5.png
             adb pull /sdcard/ekran5.png ekran5.png
+            adb shell input tap 160 610
+            sleep 3
+            adb shell screencap -p /sdcard/ekran6.png
+            adb pull /sdcard/ekran6.png ekran6.png
+            adb shell input swipe 160 550 160 100 300
+            sleep 2
+            adb shell screencap -p /sdcard/ekran7.png
+            adb pull /sdcard/ekran7.png ekran7.png
             adb logcat -d > logcat.txt
             echo "=====KONTROL====="
             grep -E "FATAL EXCEPTION|Caused by|chromium.*(Uncaught|Error)|E flutter" logcat.txt | head -60 || true
