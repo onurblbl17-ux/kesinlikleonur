@@ -74,6 +74,23 @@ jobs:
             sleep 2
             adb shell screencap -p /sdcard/ekran3.png
             adb pull /sdcard/ekran3.png ekran3.png
+            adb shell input tap 290 56
+            sleep 6
+            echo "=====SES-ON-PLAN====="
+            adb shell dumpsys media_session | grep -E "state=PlaybackState|description=" | head -4 || true
+            adb shell input keyevent 3
+            sleep 2
+            adb shell input keyevent 26
+            sleep 30
+            echo "=====SES-ARKA-PLAN-30SN====="
+            adb shell dumpsys media_session | grep -E "state=PlaybackState|description=" | head -4 || true
+            adb shell input keyevent 26
+            sleep 2
+            adb shell input keyevent 82
+            adb shell am start -n com.kesinlikleonur.kuran/.MainActivity
+            sleep 4
+            adb shell screencap -p /sdcard/ekran9.png
+            adb pull /sdcard/ekran9.png ekran9.png
             adb shell input keyevent 4
             sleep 3
             adb shell input tap 223 610

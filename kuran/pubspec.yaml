@@ -13,6 +13,8 @@ dependencies:
   webview_flutter_android: ^4.0.0
   flutter_local_notifications: ^19.0.0
   timezone: ^0.10.0
+  just_audio: any
+  just_audio_background: ^0.0.1-beta.15
 
 dev_dependencies:
   flutter_launcher_icons: ^0.14.1
@@ -23,6 +25,7 @@ flutter:
     - assets/index.html
     - assets/fonts/
     - assets/data/
+    - assets/silence.wav
 
 flutter_launcher_icons:
   android: true

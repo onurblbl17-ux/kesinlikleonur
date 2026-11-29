@@ -13,8 +13,21 @@ perms = """    <uses-permission android:name="android.permission.POST_NOTIFICATI
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
 """
-receivers = """        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+receivers = """        <service android:name="com.ryanheise.audioservice.AudioService" android:foregroundServiceType="mediaPlayback" android:exported="true">
+            <intent-filter>
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
+        <receiver android:name="com.ryanheise.audioservice.MediaButtonReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </receiver>
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>
@@ -58,4 +71,13 @@ elif groovy.exists():
     groovy.write_text(g)
 else:
     sys.exit("build.gradle bulunamadı")
+# MainActivity arka plan sesi için AudioServiceActivity'den türesin
+acts = list((root / "android/app/src/main").rglob("MainActivity.kt"))
+assert acts, "MainActivity.kt bulunamadı"
+for a in acts:
+    t = a.read_text()
+    if "AudioServiceActivity" not in t:
+        assert ": FlutterActivity()" in t, "MainActivity beklenen biçimde değil"
+        t = t.replace(": FlutterActivity()", ": com.ryanheise.audioservice.AudioServiceActivity()")
+        a.write_text(t)
 print("Android ayarları eklendi")

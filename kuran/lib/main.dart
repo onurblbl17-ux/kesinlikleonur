@@ -3,10 +3,13 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
+
+import 'audio_engine.dart';
 
 final FlutterLocalNotificationsPlugin notifications = FlutterLocalNotificationsPlugin();
 
@@ -25,6 +28,15 @@ void _handleTap(String? payload) {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   tzdata.initializeTimeZones();
+  try {
+    await JustAudioBackground.init(
+      androidNotificationChannelId: 'com.kesinlikleonur.kuran.audio',
+      androidNotificationChannelName: "Kur'an dinleme",
+      androidNotificationOngoing: true,
+    );
+  } catch (e) {
+    debugPrint('Arka plan ses başlatılamadı: $e');
+  }
   try {
     await notifications.initialize(
       const InitializationSettings(
@@ -66,6 +78,11 @@ class _HomePageState extends State<HomePage> {
   late final WebViewController _controller;
   bool _permissionAsked = false;
   bool _pageReady = false;
+  late final AudioEngine _audio = AudioEngine((m) {
+    if (_pageReady) {
+      _controller.runJavaScript('window.nativeAudio && window.nativeAudio(${jsonEncode(m)})');
+    }
+  });
 
   void _openAyah(String payload) {
     final n = int.tryParse(payload);
@@ -95,7 +112,7 @@ class _HomePageState extends State<HomePage> {
       ))
       ..addJavaScriptChannel(
         'VardiyamApp',
-        onMessageReceived: (JavaScriptMessage message) => _sync(message.message),
+        onMessageReceived: (JavaScriptMessage message) => _onMessage(message.message),
       );
     final platform = _controller.platform;
     if (platform is AndroidWebViewController) {
@@ -114,6 +131,20 @@ class _HomePageState extends State<HomePage> {
       priority: ezan ? Priority.high : Priority.defaultPriority,
       styleInformation: BigTextStyleInformation(body),
     );
+  }
+
+  void _onMessage(String raw) {
+    try {
+      final data = jsonDecode(raw) as Map<String, dynamic>;
+      final audio = data['audio'];
+      if (audio is Map) {
+        _audio.command(Map<String, dynamic>.from(audio));
+        return;
+      }
+    } catch (_) {
+      return;
+    }
+    _sync(raw);
   }
 
   Future<void> _sync(String raw) async {

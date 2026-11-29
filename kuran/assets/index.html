@@ -462,9 +462,15 @@ $('rin').addEventListener('click',e=>{
 
 /* ---------- ses ---------- */
 const au=$('au');let playing=-1,playAll=false,mode='read';
+/* telefonda ses Android'in kendi oynatıcısında çalar (ekran kapalıyken de devam eder) */
+const NATIVE=IS_APP;let NQ=null,nPaused=false;
+const nSend=o=>{try{window.VardiyamApp.postMessage(JSON.stringify({audio:o}))}catch(e){}};
+const nItem=i=>{const[s,a]=ref(i);return{i,url:'https://everyayah.com/data/'+st.rec+'/'+String(s+1).padStart(3,'0')+String(a).padStart(3,'0')+'.mp3',title:NAMES[s]+' Sûresi · '+a+'. ayet',sub:recName()}};
 const recName=()=>(RECS.find(r=>r[0]===st.rec)||RECS[0])[1];
 function play(i,all){
   if(mode==='hifz')hzStop();mode='read';au.playbackRate=1;
+  if(NATIVE){const[s0]=ref(i),end=START[s0]+S[s0][2]-1,list=[];playAll=all||st.auto;for(let x=i;x<=(playAll?end:i);x++)list.push(x);
+    NQ=list;playing=i;nPaused=false;nSend({cmd:'start',items:list.map(nItem),per:1,rounds:1,gap:'0',spd:1});readerUI(i);return}
   const[s,a]=ref(i);playing=i;playAll=all||st.auto;
   au.src='https://everyayah.com/data/'+st.rec+'/'+String(s+1).padStart(3,'0')+String(a).padStart(3,'0')+'.mp3';
   au.play().catch(()=>{toast('Ses açılamadı. İnternet bağlantını kontrol et.');stopAudio()});
@@ -473,12 +479,23 @@ function play(i,all){
   $('pname').textContent=NAMES[s]+' · '+a+'. ayet';$('prec').textContent=recName();$('player').classList.add('on');setPP(true);
 }
 function setPP(on){$('pp').innerHTML='<svg><use href="#'+(on?'i-pause':'i-play')+'"/></svg>';$('pp').setAttribute('aria-label',on?'Duraklat':'Devam et')}
-function stopAudio(){au.pause();au.removeAttribute('src');playing=-1;$('player').classList.remove('on');document.querySelectorAll('.ay.playing').forEach(x=>x.classList.remove('playing'))}
+function stopUI(){playing=-1;NQ=null;$('player').classList.remove('on');document.querySelectorAll('.ay.playing').forEach(x=>x.classList.remove('playing'))}
+function stopAudio(){au.pause();au.removeAttribute('src');if(NATIVE)nSend({cmd:'stop'});stopUI()}
+function readerUI(i){const[s,a]=ref(i);document.querySelectorAll('.ay.playing').forEach(x=>x.classList.remove('playing'));
+  const el=$('a'+i);if(el){el.classList.add('playing');if(!document.hidden)el.scrollIntoView({block:'center',behavior:'smooth'})}
+  $('pname').textContent=NAMES[s]+' · '+a+'. ayet';$('prec').textContent=recName();$('player').classList.add('on');setPP(!nPaused)}
+window.nativeAudio=m=>{
+  if(mode==='read'&&NQ){if(m.state==='done'){stopUI();toast('Sure bitti');return}if(m.state==='error'){toast('Ses açılamadı. İnternet bağlantını kontrol et.');stopAudio();return}
+    nPaused=m.state==='paused';const i=NQ[m.k];if(i!=null){playing=i;readerUI(i)}return}
+  if(mode==='hifz'&&HQ){if(m.state==='error'){toast('Ses açılamadı. İnternet bağlantını kontrol et.');HQ.paused=true;hzRender();return}
+    HQ.i=m.k;HQ.rep=m.rep;HQ.round=m.round;HQ.paused=m.state==='paused';HQ.waiting=!!m.gap&&m.state!=='paused';
+    if(m.state==='done'){hzFinish();return}hzRender();return}
+};
 const nextAyah=()=>{if(playing<0)return;const[s]=ref(playing),end=START[s]+S[s][2]-1;if(playing<end)play(playing+1,playAll);else{stopAudio();toast('Sure bitti')}};
 au.addEventListener('ended',()=>{if(mode==='test')return;if(mode==='hifz'){hzEnded();return}if(playAll)nextAyah();else{setPP(false)}});
 au.addEventListener('error',()=>{if(mode==='hifz'&&HQ){toast('Ses yüklenemedi. İnternet bağlantını kontrol et.');hzPause();return}if(playing>=0){toast('Ses yüklenemedi');stopAudio()}});
-$('pp').onclick=()=>{if(au.paused){au.play().catch(()=>{});setPP(true)}else{au.pause();setPP(false)}};
-$('pn').onclick=nextAyah;$('ps').onclick=stopAudio;
+$('pp').onclick=()=>{if(NATIVE){nSend({cmd:nPaused?'resume':'pause'});nPaused=!nPaused;setPP(!nPaused);return}if(au.paused){au.play().catch(()=>{});setPP(true)}else{au.pause();setPP(false)}};
+$('pn').onclick=()=>{if(NATIVE){if(NQ)nSend({cmd:'next'});return}nextAyah()};$('ps').onclick=stopAudio;
 $('rplay').onclick=()=>{const first=st.last!=null&&ref(st.last)[0]===curS?st.last:START[curS];play(first,true)};
 
 /* ---------- arama ---------- */
@@ -576,19 +593,20 @@ function hzStart(s,f,t,item){
   mode='hifz';$('hifz').classList.add('on');$('hDone').innerHTML='';hzPlay();
 }
 function hzPlay(){if(!HQ)return;clearTimeout(HQ.timer);HQ.waiting=false;HQ.paused=false;HQ.done=false;$('hDone').innerHTML='';mode='hifz';
+  if(NATIVE){nSend({cmd:'start',items:HQ.list.map(a=>nItem(START[HQ.s]+a-1)),per:HQ.per,rounds:HQ.rounds,gap:HQ.gap,spd:HQ.spd,k:HQ.i});hzRender();return}
   au.src=aUrl(HQ.s,HQ.list[HQ.i]);au.defaultPlaybackRate=HQ.spd;au.playbackRate=HQ.spd;
   au.play().catch(()=>{toast('Ses açılamadı. İnternet bağlantını kontrol et.');hzPause()});hzRender()}
 au.addEventListener('loadedmetadata',()=>{if(mode==='hifz'&&HQ)au.playbackRate=HQ.spd});
 function hzEnded(){if(!HQ)return;const wait=HQ.gap==='echo'?((au.duration||5)*1000/HQ.spd+700):(+HQ.gap||0)*1000;clearTimeout(HQ.timer);HQ.waiting=true;hzRender();HQ.timer=setTimeout(hzAdvance,wait)}
 function hzAdvance(){if(!HQ)return;HQ.waiting=false;HQ.rep++;if(HQ.rep<HQ.per){hzPlay();return}HQ.rep=0;HQ.i++;
   if(HQ.i>=HQ.list.length){HQ.i=0;HQ.round++;if(HQ.rounds&&HQ.round>=HQ.rounds){hzFinish();return}}hzPlay()}
-function hzPause(){if(!HQ)return;au.pause();clearTimeout(HQ.timer);HQ.waiting=false;HQ.paused=true;hzRender()}
+function hzPause(){if(!HQ)return;if(NATIVE)nSend({cmd:'pause'});au.pause();clearTimeout(HQ.timer);HQ.waiting=false;HQ.paused=true;hzRender()}
 function hzFinish(){HQ.done=true;HQ.paused=true;au.pause();HQ.i=HQ.list.length-1;HQ.rep=HQ.per-1;HQ.round=Math.max(0,HQ.rounds-1);hzRender();
   $('hDone').innerHTML='<div class="card" style="margin-top:14px;text-align:center"><h2>Çalışma bitti</h2><p class="mut">Şimdi metne bakmadan kendini sınayabilirsin.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" id="hdTest">Kendini sına</button>'+(HQ.item?'':'<button class="btn ghost" id="hdAdd">Ezber listeme ekle</button>')+'<button class="btn ghost" id="hdAgain">Bir tur daha</button></div></div>';
   $('hdTest').onclick=()=>{const q=HQ;hzClose(true);tStart(q.s,q.f,q.t,q.item)};
   if($('hdAdd'))$('hdAdd').onclick=()=>{hzAdd(HQ.s,HQ.f,HQ.t,0);toast('Ezber listene eklendi; yarın tekrar hatırlatırım');$('hdAdd').remove()};
   $('hdAgain').onclick=()=>{HQ.i=0;HQ.rep=0;HQ.round=0;hzPlay()}}
-function hzStop(){if(HQ)clearTimeout(HQ.timer);HQ=null;au.pause();if(mode==='hifz')mode='read'}
+function hzStop(){if(HQ)clearTimeout(HQ.timer);if(HQ&&NATIVE)nSend({cmd:'stop'});HQ=null;au.pause();if(mode==='hifz')mode='read'}
 function hzClose(keep){hzStop();$('hifz').classList.remove('on');$('hifz').classList.remove('hidden-ar');if(!keep)renderHifz()}
 function hzRender(){if(!HQ)return;const a=HQ.list[HQ.i],gi=START[HQ.s]+a-1,x=A[gi];
   $('hTitle').textContent=hzName(HQ);$('hMeta').textContent='Hafızlık çalışması';
@@ -599,17 +617,17 @@ function hzRender(){if(!HQ)return;const a=HQ.list[HQ.i],gi=START[HQ.s]+a-1,x=A[g
   $('hRec').textContent=recName()+(HQ.spd!==1?' · '+String(HQ.spd).replace('.',',')+'×':'');
   $('hPP').innerHTML='<svg><use href="#'+(HQ.paused?'i-play':'i-pause')+'"/></svg>';$('hPP').setAttribute('aria-label',HQ.paused?'Devam et':'Duraklat');
   const c=$('hChips').querySelector('.on');if(c&&c.scrollIntoView)c.scrollIntoView({block:'nearest'})}
-$('hChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!HQ)return;HQ.i=+b.dataset.k;HQ.rep=0;hzPlay()});
-$('hPP').onclick=()=>{if(!HQ)return;if(HQ.paused)hzPlay();else hzPause()};
-$('hPrev').onclick=()=>{if(!HQ)return;HQ.rep=0;HQ.i=Math.max(0,HQ.i-1);hzPlay()};
-$('hNext').onclick=()=>{if(!HQ)return;HQ.rep=0;HQ.i=(HQ.i+1)%HQ.list.length;hzPlay()};
+$('hChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!HQ)return;HQ.i=+b.dataset.k;HQ.rep=0;if(NATIVE&&!HQ.done){nSend({cmd:'jump',k:HQ.i});HQ.paused=false;hzRender();return}hzPlay()});
+$('hPP').onclick=()=>{if(!HQ)return;if(HQ.paused){if(NATIVE&&!HQ.done){nSend({cmd:'resume'});HQ.paused=false;hzRender()}else hzPlay()}else hzPause()};
+$('hPrev').onclick=()=>{if(!HQ)return;HQ.rep=0;HQ.i=Math.max(0,HQ.i-1);if(NATIVE&&!HQ.done){nSend({cmd:'prev'});return}hzPlay()};
+$('hNext').onclick=()=>{if(!HQ)return;HQ.rep=0;HQ.i=(HQ.i+1)%HQ.list.length;if(NATIVE&&!HQ.done){nSend({cmd:'next'});return}hzPlay()};
 $('hBack').onclick=()=>hzClose();
 $('hHide').onclick=()=>{const on=$('hifz').classList.toggle('hidden-ar');toast(on?'Arapça metin gizlendi; görmek için basılı tut':'Metin gösteriliyor')};
 
 /* kendini sınama */
 let TQ=null;
 function tStart(s,f,t,item){stopAudio();TQ={s,f,t,item,i:0,k:1,ok:0,bad:0,shown:false,hint:false};$('htest').classList.add('on');tRender()}
-function tClose(){TQ=null;au.pause();if(mode==='test')mode='read';$('htest').classList.remove('on');renderHifz()}
+function tClose(){TQ=null;au.pause();if(NATIVE&&mode==='test')nSend({cmd:'stop'});if(mode==='test')mode='read';$('htest').classList.remove('on');renderHifz()}
 function tRender(){const n=TQ.t-TQ.f+1;$('tTitle').textContent=hzName(TQ);$('tMeta').textContent='Kendini sına';
   if(TQ.i>=n){const all=TQ.bad===0;let msg='';
     if(TQ.item){hzReview(TQ.item,all);msg=all?'Maşallah! Bir sonraki tekrar '+when(TQ.item.due)+'.':'Bu grubu yarın tekrar soracağım.'}
@@ -630,7 +648,7 @@ function tRender(){const n=TQ.t-TQ.f+1;$('tTitle').textContent=hzName(TQ);$('tMe
   else{$('tWord').onclick=()=>{TQ.k++;if(TQ.k>=w.length)TQ.shown=true;tRender()};$('tAll').onclick=()=>{TQ.shown=true;tRender()};if($('tHint'))$('tHint').onclick=()=>{TQ.hint=true;tRender()}}
 }
 $('tBack').onclick=tClose;
-$('tPlay').onclick=()=>{if(!TQ)return;const n=TQ.t-TQ.f+1;if(TQ.i>=n)return;stopAudio();mode='test';au.src=aUrl(TQ.s,TQ.f+TQ.i);au.playbackRate=1;au.play().catch(()=>toast('Ses açılamadı. İnternet bağlantını kontrol et.'))};
+$('tPlay').onclick=()=>{if(!TQ)return;const n=TQ.t-TQ.f+1;if(TQ.i>=n)return;stopAudio();mode='test';if(NATIVE){nSend({cmd:'start',items:[nItem(START[TQ.s]+TQ.f+TQ.i-1)],per:1,rounds:1,gap:'0',spd:1});return}au.src=aUrl(TQ.s,TQ.f+TQ.i);au.playbackRate=1;au.play().catch(()=>toast('Ses açılamadı. İnternet bağlantını kontrol et.'))};
 
 /* ---------- ayarlar ---------- */
 $('rec').innerHTML=RECS.map(r=>'<option value="'+r[0]+'">'+esc(r[1])+'</option>').join('');
