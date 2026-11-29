@@ -37,11 +37,12 @@ def get(edition):
     raise SystemExit(f"{edition} indirilemedi: {last}")
 
 
-DIAC = re.compile(r"[ؐ-ًؚ-ٰٟۖ-ۭ]")
+DIAC = re.compile(r"[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]")
 
 
 def norm(w):
-    return DIAC.sub("", w).replace("ٱ", "ا").replace("ـ", "")
+    w = w.replace("\ufeff", "").replace("\u0671", "\u0627").replace("\u0640", "")
+    return DIAC.sub("", w)
 
 
 ar = get("quran-uthmani")
