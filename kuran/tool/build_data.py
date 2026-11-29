@@ -61,7 +61,7 @@ for si in range(114):
     s = ar[si]
     surahs.append([s["name"], "Mekki" if s["revelationType"] == "Meccan" else "Medeni", len(s["ayahs"])])
     for ai, a in enumerate(s["ayahs"]):
-        text = a["text"].strip()
+        text = a["text"].replace("\ufeff", "").strip()
         if ai == 0 and si not in (0, 8):
             words = text.split()
             if [norm(w) for w in words[:4]] == bism_words:
@@ -70,8 +70,8 @@ for si in range(114):
         sajda = 1 if a.get("sajda") else 0
         ayahs.append([
             text,
-            tr[si]["ayahs"][ai]["text"].strip(),
-            ml[si]["ayahs"][ai]["text"].strip(),
+            tr[si]["ayahs"][ai]["text"].replace("\ufeff", "").strip(),
+            ml[si]["ayahs"][ai]["text"].replace("\ufeff", "").strip(),
             a["juz"],
             a["page"],
             sajda,
