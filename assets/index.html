@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vardiyam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain, practical, factory-floor; a tool you check half-asleep before the bus.
+   IDEA: the shift board on the factory wall — coloured blocks per day, today's block huge.
+   PICTURE: today's shift as a full-width coloured slab; the month grid of coloured cells.
+   COLOUR and TYPE: amber morning, sunset orange evening, deep indigo night, grey off; Barlow Condensed signage + Barlow.
+   LAYOUT: today slab on top, tool below, bottom tab bar on phone; one column, max 640px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f3f5,#0f1115);--card:light-dark(#fff,#191c22);--ink:light-dark(#15171b,#eceef2);
+--mut:light-dark(#5b616c,#9aa1ad);--line:light-dark(#dfe2e7,#2a2e37);
+--s:#f2a900;--s-ink:#2a1d00;--a:#e8602c;--a-ink:#fff;--g:#2d3a8f;--g-ink:#fff;--i:light-dark(#d9dce2,#353a44);--i-ink:light-dark(#3a3f48,#d5d9e0);
+--acc:#f2a900}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,.big,.mon,.num{font-family:"Barlow Condensed",Barlow,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+.top{background:var(--slab,var(--s));color:var(--slab-ink,var(--s-ink));padding:calc(18px + env(safe-area-inset-top)) 0 22px;transition:background .3s}
+.top .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font:700 20px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em}
+.date{font-size:15px;opacity:.85}
+.big{font-size:clamp(56px,17vw,88px);font-weight:800;line-height:.95;margin:14px 0 4px}
+.hrs{font-size:20px;font-weight:600}
+.next{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:rgba(0,0,0,.14);border-radius:999px;padding:6px 12px;font-size:15px;font-weight:600}
+section{display:none;padding:18px 0}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.mon{font-size:28px;font-weight:700;margin:0}
+.ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;cursor:pointer}
+.wd,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.wd div{text-align:center;font-size:13px;color:var(--mut);font-weight:600;padding:4px 0}
+.day{position:relative;aspect-ratio:1/1.1;border:0;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;padding:0}
+.day .n{font:700 19px/1 "Barlow Condensed",sans-serif}.day .l{font-size:13px;font-weight:600;opacity:.85;margin-top:2px}
+.day.today{outline:3px solid var(--ink);outline-offset:1px}
+.day .dot{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:currentColor}
+.c-S{background:var(--s);color:var(--s-ink)}.c-A{background:var(--a);color:var(--a-ink)}.c-G{background:var(--g);color:var(--g-ink)}.c-I{background:var(--i);color:var(--i-ink)}
+.leg{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:12px;font-size:14px;color:var(--mut)}
+.leg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--k)}
+.week{list-style:none;margin:0;padding:0}
+.week li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.week li:first-child{border-top:0}
+.tag{min-width:84px;text-align:center;border-radius:8px;padding:5px 8px;font:700 17px/1.2 "Barlow Condensed",sans-serif}
+.week .d{flex:1}.week .t{color:var(--mut);font-size:15px;white-space:nowrap}
+h2{font-size:22px;margin:0 0 10px}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:6px}
+.stat div{background:var(--bg);border-radius:10px;padding:10px}
+.stat b{display:block;font:700 30px/1.1 "Barlow Condensed",sans-serif}.stat small{color:var(--mut);font-size:13px}
+.pay{font:800 clamp(40px,12vw,56px)/1 "Barlow Condensed",sans-serif;margin:4px 0}
+.mut{color:var(--mut);font-size:14px}
+.bar{display:grid;grid-template-columns:70px minmax(0,1fr) 40px;align-items:center;gap:10px;margin:8px 0;font-size:15px}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--k)}.bar em{font-style:normal;text-align:right;font-weight:600}
+label{display:block;font-size:14px;font-weight:600;color:var(--mut);margin:12px 0 5px}
+input,select,textarea{width:100%;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:80px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.two,.three{display:grid;gap:10px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:1.2fr 1fr 1fr 0.8fr}
+.three .nm{align-self:end;padding-bottom:12px;font-weight:700}
+.btn{min-height:44px;border:0;border-radius:10px;padding:10px 16px;font:600 16px Barlow,sans-serif;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.warn{background:#c62828;color:#fff}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{width:44px;height:44px;border:0;border-radius:10px;font:700 18px "Barlow Condensed",sans-serif;cursor:pointer}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs button{flex:1;max-width:214px;min-height:60px;border:0;background:none;color:var(--mut);font:600 15px Barlow,sans-serif;cursor:pointer;border-top:3px solid transparent}
+.tabs button.on{color:var(--ink);border-top-color:var(--acc)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet.on{display:flex}
+.panel{background:var(--card);width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.panel{animation:none}.top{transition:none}}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pick button{min-height:52px;border-radius:10px;border:3px solid transparent;font:700 19px "Barlow Condensed",sans-serif;cursor:pointer}
+.pick button.sel{border-color:var(--ink)}
+.pick .auto{grid-column:1/-1;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.pick .auto.sel{border:3px solid var(--ink)}
+.step{display:flex;align-items:center;gap:10px}.step input{text-align:center;max-width:100px}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.toast.on{opacity:1}
+@media(max-width:400px){.three{grid-template-columns:1fr 1fr 1fr}.three .nm{grid-column:1/-1;padding:0;margin-top:8px}.stat b{font-size:24px}}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="wrap">
+    <div class="row"><span class="brand">Vardiyam</span><span class="date" id="tdate"></span></div>
+    <div class="big" id="tname">—</div>
+    <div class="hrs" id="thrs"></div>
+    <div class="next" id="tnext"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="v-cal" class="on">
+    <div class="card">
+      <div class="mnav"><button class="ib" id="prev" aria-label="Önceki ay">‹</button><h1 class="mon" id="mlabel"></h1><button class="ib" id="nextm" aria-label="Sonraki ay">›</button></div>
+      <div class="wd"><div>Pt</div><div>Sa</div><div>Ça</div><div>Pe</div><div>Cu</div><div>Ct</div><div>Pz</div></div>
+      <div class="grid" id="grid"></div>
+      <div class="leg" id="leg"></div>
+      <p class="mut" style="margin:10px 0 0">Bir güne dokun: vardiyayı değiştir, fazla mesai ya da not ekle.</p>
+    </div>
+    <div class="card"><h2>Önümüzdeki 7 gün</h2><ul class="week" id="week"></ul></div>
+  </section>
+
+  <section id="v-sum">
+    <div class="card">
+      <div class="mnav"><button class="ib" id="prev2" aria-label="Önceki ay">‹</button><h1 class="mon" id="mlabel2"></h1><button class="ib" id="next2" aria-label="Sonraki ay">›</button></div>
+      <div class="stat" id="stat"></div>
+    </div>
+    <div class="card"><h2>Tahmini brüt kazanç</h2><div class="pay" id="pay"></div><p class="mut" id="payn"></p></div>
+    <div class="card"><h2>Vardiya dağılımı</h2><div id="bars"></div></div>
+  </section>
+
+  <section id="v-set">
+    <div class="card">
+      <h2>Vardiya düzeni</h2>
+      <label for="preset">Hazır düzenler</label>
+      <div class="step"><select id="preset"></select><button class="btn" id="apply">Uygula</button></div>
+      <label>Döngü (dokunarak değiştir)</label>
+      <div class="chips" id="chips"></div>
+      <div class="btns"><button class="btn ghost" id="addc">+ Gün ekle</button><button class="btn ghost" id="delc">− Son günü sil</button></div>
+      <label for="start">Döngünün 1. günü</label>
+      <input type="date" id="start">
+    </div>
+    <div class="card">
+      <h2>Vardiya saatleri</h2>
+      <div id="times"></div>
+    </div>
+    <div class="card">
+      <h2>Ücret</h2>
+      <div class="two">
+        <div><label for="wage">Saat ücreti (₺)</label><input id="wage" type="number" inputmode="decimal" min="0" step="0.01" placeholder="örn. 125"></div>
+        <div><label for="otm">Fazla mesai çarpanı</label><input id="otm" type="number" inputmode="decimal" min="1" step="0.05"></div>
+      </div>
+      <p class="mut">Hesap brüt tahmindir; kesintiler ve primler dahil değil.</p>
+    </div>
+    <div class="card">
+      <h2>Yedek</h2>
+      <p class="mut" style="margin-top:0">Veriler sadece bu telefonda, bu tarayıcıda durur. Telefon değiştirirken yedeği kopyalayıp yeni telefonda yapıştır.</p>
+      <div class="btns" style="margin-top:0"><button class="btn ghost" id="copy">Yedeği kopyala</button></div>
+      <label for="imp">Yedeği yapıştır</label>
+      <textarea id="imp" placeholder="Yedek kodunu buraya yapıştır"></textarea>
+      <div class="btns"><button class="btn ghost" id="load">Yedeği yükle</button><button class="btn warn" id="reset">Her şeyi sıfırla</button></div>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button data-v="v-cal" class="on">Takvim</button><button data-v="v-sum">Özet</button><button data-v="v-set">Ayarlar</button>
+</nav>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="stitle">
+  <div class="panel">
+    <h2 id="stitle"></h2>
+    <div class="pick" id="pick"></div>
+    <label for="ot">Fazla mesai (saat)</label>
+    <div class="step"><button class="ib" id="otm1" aria-label="Azalt">−</button><input id="ot" type="number" inputmode="decimal" min="0" step="0.5"><button class="ib" id="otp1" aria-label="Arttır">+</button></div>
+    <label for="note">Not</label>
+    <textarea id="note" placeholder="örn. Ahmet'le vardiya değiştim"></textarea>
+    <div class="btns"><button class="btn" id="save">Kaydet</button><button class="btn ghost" id="close">Kapat</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='vardiyam-v1';
+const AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const GUN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+const ORDER=['S','A','G','I'];
+const LET={S:'S',A:'A',G:'G',I:'İ'};
+const PRESETS=[
+  {n:"4'lü vardiya (2 sabah, 2 akşam, 2 gece, 2 izin)",c:'SSAAGGII',mon:false},
+  {n:"3'lü haftalık dönüşüm (5 gün iş, 2 gün izin)",c:'SSSSSIIAAAAAIIGGGGGII',mon:true},
+  {n:"2'li haftalık (sabah / akşam)",c:'SSSSSIIAAAAAII',mon:true},
+  {n:'Sabit gündüz (hafta içi)',c:'SSSSSII',mon:true},
+  {n:'12 saat (2 gündüz, 2 gece, 4 izin)',c:'SSGGIIII',mon:false,h12:true}
+];
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dn=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
+const fromIso=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=new Date();const TODAY=iso(today);
+const monday=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const defTypes=()=>({S:{n:'Sabah',s:'08:00',e:'16:00',h:8},A:{n:'Akşam',s:'16:00',e:'00:00',h:8},G:{n:'Gece',s:'00:00',e:'08:00',h:8},I:{n:'İzin',s:'',e:'',h:0}});
+const defaults=()=>({types:defTypes(),cycle:'SSAAGGII'.split(''),start:TODAY,wage:'',otMul:1.5,ov:{}});
+let st;
+try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){st=null}
+if(!st||!st.types||!Array.isArray(st.cycle))st=defaults();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const money=v=>new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',maximumFractionDigits:0}).format(v);
+const numf=v=>new Intl.NumberFormat('tr-TR',{maximumFractionDigits:1}).format(v);
+const typeOf=s=>{const o=st.ov[s];if(o&&o.t)return o.t;const n=st.cycle.length;if(!n)return'I';return st.cycle[((dn(s)-dn(st.start))%n+n)%n]};
+const tlabel=k=>st.types[k].n;
+const times=k=>k==='I'?'Dinlen':st.types[k].s+' – '+st.types[k].e;
+let vy=today.getFullYear(),vm=today.getMonth();
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1600)}
+
+function renderTop(){
+  const k=typeOf(TODAY);
+  const top=$('top');top.style.setProperty('--slab','var(--'+k.toLowerCase()+')');top.style.setProperty('--slab-ink','var(--'+k.toLowerCase()+'-ink)');
+  $('tdate').textContent=today.getDate()+' '+AY[today.getMonth()]+' '+GUN[today.getDay()];
+  $('tname').textContent=k==='I'?'Bugün izin':tlabel(k);
+  const ot=(st.ov[TODAY]||{}).ot;
+  $('thrs').textContent=k==='I'?'Keyfine bak':times(k)+' · '+numf(st.types[k].h)+' saat'+(ot?' + '+numf(ot)+' fazla mesai':'');
+  const out=[];
+  for(let i=1;i<=2;i++){const d=new Date(today);d.setDate(d.getDate()+i);const kk=typeOf(iso(d));out.push('<span class="pill">'+(i===1?'Yarın':'Öbür gün')+': '+esc(tlabel(kk))+'</span>')}
+  $('tnext').innerHTML=out.join('');
+}
+
+function renderCal(){
+  $('mlabel').textContent=$('mlabel2').textContent=AY[vm]+' '+vy;
+  const first=new Date(vy,vm,1),off=(first.getDay()+6)%7,days=new Date(vy,vm+1,0).getDate();
+  let h='';for(let i=0;i<off;i++)h+='<div></div>';
+  for(let d=1;d<=days;d++){
+    const s=iso(new Date(vy,vm,d)),k=typeOf(s),o=st.ov[s]||{};
+    h+='<button class="day c-'+k+(s===TODAY?' today':'')+'" data-d="'+s+'" aria-label="'+d+' '+AY[vm]+', '+esc(tlabel(k))+'"><span class="n">'+d+'</span><span class="l">'+LET[k]+'</span>'+((o.ot||o.note||o.t)?'<span class="dot"></span>':'')+'</button>';
+  }
+  $('grid').innerHTML=h;
+  $('leg').innerHTML=ORDER.map(k=>'<span style="--k:var(--'+k.toLowerCase()+')">'+esc(tlabel(k))+'</span>').join('')+'<span style="--k:currentColor">Noktalı: değişiklik / not</span>';
+  let w='';
+  for(let i=0;i<7;i++){const d=new Date(today);d.setDate(d.getDate()+i);const s=iso(d),k=typeOf(s),o=st.ov[s]||{};
+    w+='<li><span class="tag c-'+k+'">'+esc(tlabel(k))+'</span><span class="d">'+(i===0?'Bugün':i===1?'Yarın':GUN[d.getDay()])+' <span class="mut">'+d.getDate()+' '+AY[d.getMonth()]+'</span>'+(o.note?'<br><span class="mut">'+esc(o.note)+'</span>':'')+'</span><span class="t">'+times(k)+'</span></li>'}
+  $('week').innerHTML=w;
+}
+
+function renderSum(){
+  const days=new Date(vy,vm+1,0).getDate(),cnt={S:0,A:0,G:0,I:0};let hrs=0,ot=0;
+  for(let d=1;d<=days;d++){const s=iso(new Date(vy,vm,d)),k=typeOf(s);cnt[k]++;hrs+=+st.types[k].h||0;ot+=+(st.ov[s]||{}).ot||0}
+  const work=days-cnt.I;
+  $('stat').innerHTML='<div><b>'+work+'</b><small>iş günü</small></div><div><b>'+numf(hrs)+'</b><small>normal saat</small></div><div><b>'+numf(ot)+'</b><small>fazla mesai saati</small></div>';
+  const w=parseFloat(st.wage),m=parseFloat(st.otMul)||1.5;
+  if(w>0){$('pay').textContent=money(hrs*w+ot*w*m);$('payn').textContent=numf(hrs)+' saat × '+money(w)+' + '+numf(ot)+' fazla mesai saati × '+numf(m)+' kat. Kesintiler dahil değil.'}
+  else{$('pay').textContent='—';$('payn').textContent='Kazancı görmek için Ayarlar’dan saat ücretini gir.'}
+  $('bars').innerHTML=ORDER.map(k=>'<div class="bar" style="--k:var(--'+k.toLowerCase()+')"><span>'+esc(tlabel(k))+'</span><i style="width:'+(cnt[k]/days*100).toFixed(1)+'%"></i><em>'+cnt[k]+'</em></div>').join('');
+}
+
+function renderSet(){
+  $('preset').innerHTML=PRESETS.map((p,i)=>'<option value="'+i+'">'+esc(p.n)+'</option>').join('');
+  renderChips();
+  $('start').value=st.start;
+  $('times').innerHTML=['S','A','G'].map(k=>{const t=st.types[k];return '<div class="three"><span class="nm">'+esc(t.n)+'</span><div><label for="s-'+k+'">Başlangıç</label><input type="time" id="s-'+k+'" data-k="'+k+'" data-f="s" value="'+esc(t.s)+'"></div><div><label for="e-'+k+'">Bitiş</label><input type="time" id="e-'+k+'" data-k="'+k+'" data-f="e" value="'+esc(t.e)+'"></div><div><label for="h-'+k+'">Saat</label><input type="number" inputmode="decimal" min="0" step="0.5" id="h-'+k+'" data-k="'+k+'" data-f="h" value="'+esc(t.h)+'"></div></div>'}).join('');
+  $('wage').value=st.wage;$('otm').value=st.otMul;
+}
+function renderChips(){
+  $('chips').innerHTML=st.cycle.map((k,i)=>'<button class="chip c-'+k+'" data-i="'+i+'" aria-label="'+(i+1)+'. gün: '+esc(tlabel(k))+'">'+LET[k]+'</button>').join('');
+}
+function all(){renderTop();renderCal();renderSum()}
+
+/* tabs */
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.v));
+  window.scrollTo(0,0);
+}));
+const shift=n=>{vm+=n;if(vm<0){vm=11;vy--}if(vm>11){vm=0;vy++}renderCal();renderSum()};
+$('prev').onclick=$('prev2').onclick=()=>shift(-1);
+$('nextm').onclick=$('next2').onclick=()=>shift(1);
+
+/* day sheet */
+let cur=null,pickT=null;
+function openDay(s){
+  cur=s;const d=fromIso(s),o=st.ov[s]||{};pickT=o.t||null;
+  $('stitle').textContent=d.getDate()+' '+AY[d.getMonth()]+' '+GUN[d.getDay()];
+  $('ot').value=o.ot||0;$('note').value=o.note||'';drawPick();
+  $('sheet').classList.add('on');
+}
+function drawPick(){
+  const auto=st.ov[cur]&&st.ov[cur].t?null:typeOf(cur);
+  const base=(()=>{const n=st.cycle.length;return n?st.cycle[((dn(cur)-dn(st.start))%n+n)%n]:'I'})();
+  $('pick').innerHTML=ORDER.map(k=>'<button class="c-'+k+(pickT===k?' sel':'')+'" data-t="'+k+'">'+esc(tlabel(k))+'</button>').join('')+'<button class="auto'+(pickT===null?' sel':'')+'" data-t="">Düzene göre ('+esc(tlabel(base))+')</button>';
+}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.day');if(b)openDay(b.dataset.d)});
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pickT=b.dataset.t||null;drawPick()});
+$('otm1').onclick=()=>{$('ot').value=Math.max(0,(parseFloat($('ot').value)||0)-0.5)};
+$('otp1').onclick=()=>{$('ot').value=(parseFloat($('ot').value)||0)+0.5};
+const closeSheet=()=>$('sheet').classList.remove('on');
+$('close').onclick=closeSheet;
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+$('save').onclick=()=>{
+  const o={};if(pickT)o.t=pickT;const ot=parseFloat($('ot').value)||0;if(ot>0)o.ot=ot;const n=$('note').value.trim();if(n)o.note=n.slice(0,300);
+  if(Object.keys(o).length)st.ov[cur]=o;else delete st.ov[cur];
+  save();all();closeSheet();toast('Kaydedildi');
+};
+
+/* settings */
+$('apply').onclick=()=>{
+  const p=PRESETS[+$('preset').value];st.cycle=p.c.split('');st.start=iso(p.mon?monday(today):today);
+  if(p.h12){st.types.S={n:'Gündüz',s:'08:00',e:'20:00',h:12};st.types.G={n:'Gece',s:'20:00',e:'08:00',h:12}}
+  else{const d=defTypes();st.types.S=d.S;st.types.G=d.G}
+  save();renderSet();all();toast('Düzen uygulandı');
+};
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i;st.cycle[i]=ORDER[(ORDER.indexOf(st.cycle[i])+1)%4];save();renderChips();all()});
+$('addc').onclick=()=>{if(st.cycle.length<60){st.cycle.push('S');save();renderChips();all()}};
+$('delc').onclick=()=>{if(st.cycle.length>1){st.cycle.pop();save();renderChips();all()}};
+$('start').onchange=e=>{if(e.target.value){st.start=e.target.value;save();all()}};
+$('times').addEventListener('change',e=>{const t=e.target;if(!t.dataset.k)return;st.types[t.dataset.k][t.dataset.f]=t.dataset.f==='h'?(parseFloat(t.value)||0):t.value;save();all()});
+$('wage').oninput=e=>{st.wage=e.target.value;save();renderSum()};
+$('otm').oninput=e=>{st.otMul=parseFloat(e.target.value)||1.5;save();renderSum()};
+$('copy').onclick=async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(st))));try{await navigator.clipboard.writeText(code);toast('Yedek kopyalandı')}catch(e){$('imp').value=code;$('imp').select();toast('Kutudaki kodu elle kopyala')}};
+$('load').onclick=()=>{try{const v=JSON.parse(decodeURIComponent(escape(atob($('imp').value.trim()))));if(!v.types||!Array.isArray(v.cycle))throw 0;st=v;st.ov=st.ov||{};save();renderSet();all();$('imp').value='';toast('Yedek yüklendi')}catch(e){toast('Kod geçersiz')}};
+let armed=false;
+$('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Emin misin? Tekrar dokun';setTimeout(()=>{armed=false;$('reset').textContent='Her şeyi sıfırla'},3000);return}
+  armed=false;st=defaults();save();renderSet();all();$('reset').textContent='Her şeyi sıfırla';toast('Sıfırlandı')};
+
+renderSet();all();
+}
+</script>
+</body>
+</html>
