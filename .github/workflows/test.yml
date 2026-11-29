@@ -42,6 +42,9 @@ jobs:
             adb pull /sdcard/ekran.png ekran.png
             adb logcat -d > logcat.txt
             adb shell pidof com.kesinlikleonur.vardiyam || echo "UYGULAMA CALISMIYOR"
+            echo "=====CRASH====="
+            grep -E "FATAL EXCEPTION|AndroidRuntime|Caused by|at [a-z]+\\.|E flutter|chromium|vardiyam" logcat.txt | head -150 || true
+            echo "=====END====="
       - uses: actions/upload-artifact@v4
         if: always()
         with:
