@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
@@ -52,6 +53,40 @@ Future<void> main() async {
     debugPrint('Bildirim başlatılamadı: $e');
   }
   runApp(const KuranApp());
+  if (const bool.fromEnvironment('VOICE_PROBE')) {
+    Future.delayed(const Duration(seconds: 8), _probeVoices);
+  }
+}
+
+/// Yalnızca test derlemesinde: her Türkçe sesle örnek kayıt üretir (ses perdesi ölçümü için).
+Future<void> _probeVoices() async {
+  final tts = FlutterTts();
+  try {
+    await tts.awaitSynthCompletion(true);
+    final list = await tts.getVoices;
+    for (final v in (list as List)) {
+      final m = Map<String, dynamic>.from(v as Map);
+      final loc = '${m['locale'] ?? ''}';
+      if (!loc.toLowerCase().startsWith('tr')) continue;
+      final name = '${m['name']}';
+      debugPrint('SESPROBE voice=$name locale=$loc');
+      try {
+        await tts.setLanguage(loc);
+        await tts.setVoice({'name': name, 'locale': loc});
+        await tts.setSpeechRate(0.5);
+        await tts.setPitch(1.0);
+        await tts.synthesizeToFile(
+            "Rahmân ve Rahîm olan Allah'ın adıyla. Hamd, âlemlerin Rabbi olan Allah'a mahsustur.",
+            'probe_$name.wav');
+        debugPrint('SESPROBE ok=$name');
+      } catch (e) {
+        debugPrint('SESPROBE fail=$name $e');
+      }
+    }
+  } catch (e) {
+    debugPrint('SESPROBE error $e');
+  }
+  debugPrint('SESPROBE done');
 }
 
 class KuranApp extends StatelessWidget {
