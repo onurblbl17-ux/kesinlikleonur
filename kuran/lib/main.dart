@@ -10,6 +10,18 @@ import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 final FlutterLocalNotificationsPlugin notifications = FlutterLocalNotificationsPlugin();
 
+String? pendingAyah;
+void Function(String payload)? onAyahTap;
+
+void _handleTap(String? payload) {
+  if (payload == null || payload.isEmpty) return;
+  if (onAyahTap != null) {
+    onAyahTap!(payload);
+  } else {
+    pendingAyah = payload;
+  }
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   tzdata.initializeTimeZones();
@@ -18,7 +30,12 @@ Future<void> main() async {
       const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       ),
+      onDidReceiveNotificationResponse: (NotificationResponse r) => _handleTap(r.payload),
     );
+    final launch = await notifications.getNotificationAppLaunchDetails();
+    if (launch?.didNotificationLaunchApp ?? false) {
+      pendingAyah = launch!.notificationResponse?.payload;
+    }
   } catch (e) {
     debugPrint('Bildirim başlatılamadı: $e');
   }
@@ -48,12 +65,34 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   late final WebViewController _controller;
   bool _permissionAsked = false;
+  bool _pageReady = false;
+
+  void _openAyah(String payload) {
+    final n = int.tryParse(payload);
+    if (n == null) return;
+    if (!_pageReady) {
+      pendingAyah = payload;
+      return;
+    }
+    _controller.runJavaScript('window.openAyah && window.openAyah($n)');
+  }
 
   @override
   void initState() {
     super.initState();
+    onAyahTap = _openAyah;
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setNavigationDelegate(NavigationDelegate(
+        onPageFinished: (_) {
+          _pageReady = true;
+          final p = pendingAyah;
+          pendingAyah = null;
+          if (p != null) {
+            Future.delayed(const Duration(milliseconds: 400), () => _openAyah(p));
+          }
+        },
+      ))
       ..addJavaScriptChannel(
         'VardiyamApp',
         onMessageReceived: (JavaScriptMessage message) => _sync(message.message),
@@ -106,6 +145,7 @@ class _HomePageState extends State<HomePage> {
       final id = (n['id'] as num).toInt();
       final title = n['title'] as String;
       final body = n['body'] as String;
+      final payload = n['p'] as String?;
       final details = NotificationDetails(android: _details((n['ch'] as String?) ?? 'ayet', body));
       try {
         await notifications.zonedSchedule(
@@ -115,6 +155,7 @@ class _HomePageState extends State<HomePage> {
           when,
           details,
           androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+          payload: payload,
         );
       } catch (_) {
         try {
@@ -125,6 +166,7 @@ class _HomePageState extends State<HomePage> {
             when,
             details,
             androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+            payload: payload,
           );
         } catch (e) {
           debugPrint('Bildirim kurulamadı: $e');

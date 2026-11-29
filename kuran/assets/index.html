@@ -242,10 +242,17 @@ label.lb{display:block;font-size:14px;font-weight:600;color:var(--mut);margin:12
       <label class="tog"><input type="checkbox" id="auto"> Dinlerken sonraki ayete geç</label>
     </div>
     <div class="card app-only">
-      <h2>Günün ayeti</h2>
-      <label class="tog"><input type="checkbox" id="daily"> Her gün bir ayet bildirimi</label>
-      <label class="lb" for="dailyT">Saat</label>
-      <input type="time" id="dailyT">
+      <h2>Ayet hatırlatıcı</h2>
+      <label class="tog"><input type="checkbox" id="daily"> Bana gün boyu ayet gönder</label>
+      <label class="lb" for="dailyN">Günde kaç ayet?</label>
+      <select id="dailyN"><option value="1">1 ayet</option><option value="2">2 ayet</option><option value="3">3 ayet</option><option value="4">4 ayet</option><option value="5">5 ayet</option><option value="6">6 ayet</option><option value="8">8 ayet</option></select>
+      <div class="grid3" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <div><label class="lb" for="dailyT">İlk ayet saati</label><input type="time" id="dailyT"></div>
+        <div><label class="lb" for="dailyE">Son ayet saati</label><input type="time" id="dailyE"></div>
+      </div>
+      <label class="lb" for="dailySrc">Hangi ayetler gelsin?</label>
+      <select id="dailySrc"><option value="all">Kur'an'ın tamamından</option><option value="seq">Baştan sona sırayla (her gün kaldığı yerden)</option><option value="mem">Ezberlediğim ayetlerden (tekrar için)</option></select>
+      <p class="mut" style="margin-bottom:0" id="dailyInfo"></p>
       <label class="tog"><input type="checkbox" id="hzRem"> Hafızlık tekrar hatırlatması</label>
       <label class="lb" for="hzRemT">Saat</label>
       <input type="time" id="hzRemT">
@@ -328,7 +335,7 @@ const ARD=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const IS_APP=!!window.VardiyamApp;if(IS_APP)document.body.classList.add('is-app');
 
 const KEY='kuran-v1';
-const defaults=()=>({last:null,marks:[],rec:RECS[0][0],fs:1,showTr:true,showMl:true,auto:true,city:null,off:{imsak:0,gunes:-7,ogle:5,ikindi:4,aksam:7,yatsi:0},ez:{imsak:false,gunes:false,ogle:true,ikindi:true,aksam:true,yatsi:true},ezPre:0,daily:true,dailyT:'09:00',hz:{items:[],rep:3,rnd:1,gap:'0',spd:'1'},hzRemind:true,hzRemindT:'20:00'});
+const defaults=()=>({last:null,marks:[],rec:RECS[0][0],fs:1,showTr:true,showMl:true,auto:true,city:null,off:{imsak:0,gunes:-7,ogle:5,ikindi:4,aksam:7,yatsi:0},ez:{imsak:false,gunes:false,ogle:true,ikindi:true,aksam:true,yatsi:true},ezPre:0,daily:true,dailyT:'09:00',dailyE:'21:00',dailyN:3,dailySrc:'all',seqStart:0,seqDay:0,hz:{items:[],rep:3,rnd:1,gap:'0',spd:'1'},hzRemind:true,hzRemindT:'20:00'});
 let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){st=null}
 st=Object.assign(defaults(),st||{});st.off=Object.assign(defaults().off,st.off);st.ez=Object.assign(defaults().ez,st.ez);st.hz=Object.assign(defaults().hz,st.hz);if(!Array.isArray(st.hz.items))st.hz.items=[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
@@ -358,6 +365,16 @@ const left=ms=>{const m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60);retu
 /* ---------- günün ayeti ---------- */
 const dayIdx=d=>{let h=2166136261;const s=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0)%A.length};
 
+/* ---------- ayet hatırlatıcı ---------- */
+const hm2=t=>{const[a,b]=String(t||'0:0').split(':').map(Number);return(a||0)*60+(b||0)};
+const dayNo=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+function slotTimes(d){const n=Math.max(1,+st.dailyN||1),a=hm2(st.dailyT),b=Math.max(a,hm2(st.dailyE)),out=[];
+  for(let j=0;j<n;j++){const m=n===1?a:Math.round((a+j*(b-a)/(n-1))/5)*5;out.push(new Date(d.getFullYear(),d.getMonth(),d.getDate(),Math.floor(m/60),m%60).getTime())}return out}
+function slotAyah(d,j){const n=Math.max(1,+st.dailyN||1);
+  if(st.dailySrc==='seq'){if(!st.seqDay){st.seqDay=dayNo(new Date());st.seqStart=st.last!=null?st.last:0;save()}return((st.seqStart+(dayNo(d)-st.seqDay)*n+j)%A.length+A.length)%A.length}
+  if(st.dailySrc==='mem'&&typeof hzMem==='function'){const m=[...hzMem()].sort((x,y)=>x-y);if(m.length){let h=2166136261;const k=dayNo(d)*31+j;for(const c of String(k)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return m[(h>>>0)%m.length]}}
+  if(j===0)return dayIdx(d);let h=2166136261;const k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+'#'+j;for(const c of k){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0)%A.length}
+window.openAyah=i=>{i=+i;if(!(i>=0&&i<A.length))return;if($('hifz').classList.contains('on'))hzClose(true);if($('htest').classList.contains('on'))tClose();openAt(i)};
 /* ---------- uygulamaya bildirim listesi gönder ---------- */
 function sync(){
   if(!IS_APP||!A.length)return;clearTimeout(sync.t);
@@ -365,9 +382,9 @@ function sync(){
     if(st.city){for(let k=0;k<10;k++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+k),T=timesFor(d);
       for(const[key,nm]of VK){if(!st.ez[key])continue;const at=T[key]-(+st.ezPre||0)*60000;
         n.push({id:id++,ch:'ezan',at,title:+st.ezPre?nm+' vaktine '+st.ezPre+' dakika':nm+' vakti',body:st.city.name+' · '+nm+' '+hhmm(T[key])})}}}
-    if(st.daily){const[h,m]=String(st.dailyT||'09:00').split(':').map(Number);id=1000;
-      for(let k=0;k<30;k++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+k,h||9,m||0),i=dayIdx(d),[s,a]=ref(i);
-        n.push({id:id++,ch:'ayet',at:d.getTime(),title:'Günün ayeti · '+NAMES[s]+' '+a,body:A[i][2]})}}
+    if(st.daily){id=1000;const days=Math.max(7,Math.floor(240/Math.max(1,+st.dailyN||1)));
+      for(let k=0;k<Math.min(30,days);k++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+k);
+        slotTimes(d).forEach((at,j)=>{const i=slotAyah(d,j),[s,a]=ref(i);n.push({id:id++,ch:'ayet',at,title:NAMES[s]+' Sûresi, '+a+'. ayet',body:A[i][2],p:String(i)})})}}
     if(st.hzRemind&&st.hz.items.length){const[h,m]=String(st.hzRemindT||'20:00').split(':').map(Number);id=2000;
       for(let k=0;k<30;k++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+k,h||20,m||0),c=st.hz.items.filter(x=>x.due<=d.getTime()+3600000).length;
         if(c)n.push({id:id++,ch:'ayet',at:d.getTime(),title:'Hafızlık tekrarı',body:'Bugün '+c+' ezber grubunun tekrar zamanı geldi. Unutmadan bir dinle, bir sına.'})}}
@@ -387,8 +404,8 @@ function renderHome(){
   $('nextCard').innerHTML=np?'<div class="card nextp"><div><div class="mut">'+esc(st.city.name)+' · sıradaki vakit</div><b>'+np.n+' '+hhmm(np.at)+'</b></div><div style="text-align:right"><div class="mut">kalan</div><b>'+left(np.at-Date.now())+'</b></div></div>'
     :'<div class="card nextp"><div><b style="font-size:20px">Namaz vakitleri</b><div class="mut">Vakitleri görmek için şehrini seç.</div></div><button class="btn" id="goTimes">Şehir seç</button></div>';
   if(!np&&$('goTimes'))$('goTimes').onclick=()=>tab('v-times');
-  if(A.length){const i=dayIdx(t),[s,a]=ref(i);
-    $('dailyCard').innerHTML='<div class="card daily"><div class="mut">Günün ayeti · '+esc(NAMES[s])+' '+a+'</div><p class="ml" style="margin:6px 0 10px">'+esc(A[i][2])+'</p><button class="btn ghost" id="dailyGo">Ayete git</button></div>';
+  if(A.length){const sl=slotTimes(t);let jj=0;sl.forEach((x,j)=>{if(x<=Date.now())jj=j});const i=st.daily?slotAyah(t,jj):dayIdx(t),[s,a]=ref(i);
+    $('dailyCard').innerHTML='<div class="card daily"><div class="mut">'+(st.daily&&+st.dailyN>1?'Son gelen ayet':'Günün ayeti')+' · '+esc(NAMES[s])+' '+a+'</div><p class="ml" style="margin:6px 0 10px">'+esc(A[i][2])+'</p><button class="btn ghost" id="dailyGo">Ayete git</button></div>';
     $('dailyGo').onclick=()=>openAt(i)}
   renderList();
 }
@@ -617,14 +634,18 @@ $('tPlay').onclick=()=>{if(!TQ)return;const n=TQ.t-TQ.f+1;if(TQ.i>=n)return;stop
 
 /* ---------- ayarlar ---------- */
 $('rec').innerHTML=RECS.map(r=>'<option value="'+r[0]+'">'+esc(r[1])+'</option>').join('');
-function renderSet(){$('fs').value=st.fs;$('showTr').checked=st.showTr;$('showMl').checked=st.showMl;$('rec').value=st.rec;$('auto').checked=st.auto;$('daily').checked=st.daily;$('dailyT').value=st.dailyT;$('hzRem').checked=st.hzRemind;$('hzRemT').value=st.hzRemindT}
+function renderSet(){$('fs').value=st.fs;$('showTr').checked=st.showTr;$('showMl').checked=st.showMl;$('rec').value=st.rec;$('auto').checked=st.auto;$('daily').checked=st.daily;$('dailyT').value=st.dailyT;$('dailyE').value=st.dailyE;$('dailyN').value=String(st.dailyN);$('dailySrc').value=st.dailySrc;dailyInfo();$('hzRem').checked=st.hzRemind;$('hzRemT').value=st.hzRemindT}
 $('fs').oninput=e=>{st.fs=+e.target.value;applyRead();save()};
 $('showTr').onchange=e=>{st.showTr=e.target.checked;applyRead();save()};
 $('showMl').onchange=e=>{st.showMl=e.target.checked;applyRead();save()};
 $('rec').onchange=e=>{st.rec=e.target.value;save()};
 $('auto').onchange=e=>{st.auto=e.target.checked;save()};
-$('daily').onchange=e=>{st.daily=e.target.checked;save();sync()};
-$('dailyT').onchange=e=>{if(e.target.value){st.dailyT=e.target.value;save();sync()}};
+function dailyInfo(){const sl=slotTimes(new Date()).map(hhmm);$('dailyInfo').textContent=st.daily?'Her gün '+sl.join(', ')+' saatlerinde bir ayet ve meali gelir. Bildirime dokununca ayet açılır.':'Ayet hatırlatıcı kapalı.';$('dailyE').disabled=(+st.dailyN||1)===1}
+$('daily').onchange=e=>{st.daily=e.target.checked;save();sync();dailyInfo()};
+$('dailyN').onchange=e=>{st.dailyN=+e.target.value;save();sync();dailyInfo()};
+$('dailyE').onchange=e=>{if(e.target.value){st.dailyE=e.target.value;save();sync();dailyInfo()}};
+$('dailySrc').onchange=e=>{st.dailySrc=e.target.value;if(st.dailySrc==='seq'){st.seqDay=0}save();sync();if(st.dailySrc==='mem'&&!st.hz.items.length)toast('Henüz ezber listen boş; o zamana kadar tüm Kur\'an\'dan gelir.')};
+$('dailyT').onchange=e=>{if(e.target.value){st.dailyT=e.target.value;save();sync();dailyInfo()}};
 $('hzRem').onchange=e=>{st.hzRemind=e.target.checked;save();sync()};
 $('hzRemT').onchange=e=>{if(e.target.value){st.hzRemindT=e.target.value;save();sync()}};
 
