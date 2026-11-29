@@ -22,7 +22,16 @@ jobs:
           channel: stable
       - name: Android iskeletini oluştur
         run: flutter create --org com.kesinlikleonur --project-name vardiyam --platforms android .
+      - name: Bildirim ve widget ayarlarını ekle
+        run: python3 tool/patch_android.py
       - run: flutter pub get
+      - name: Uygulama ikonunu oluştur
+        run: dart run flutter_launcher_icons
+      - name: İmza anahtarını geri yükle
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: vardiyam-imza-anahtari-v1
       - name: APK derle
         run: flutter build apk --release
       - name: APK'yı dağıt

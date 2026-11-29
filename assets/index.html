@@ -4,23 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Vardiyam</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: plain, practical, factory-floor; a tool you check half-asleep before the bus.
    IDEA: the shift board on the factory wall — coloured blocks per day, today's block huge.
    PICTURE: today's shift as a full-width coloured slab; the month grid of coloured cells.
    COLOUR and TYPE: amber morning, sunset orange evening, deep indigo night, grey off; Barlow Condensed signage + Barlow.
-   LAYOUT: today slab on top, tool below, bottom tab bar on phone; one column, max 640px. */
+   LAYOUT: today slab on top, tool below, bottom tab bar; one column, max 640px. */
+@font-face{font-family:Barlow;src:url(fonts/Barlow-Regular.ttf);font-weight:400}
+@font-face{font-family:Barlow;src:url(fonts/Barlow-Medium.ttf);font-weight:500}
+@font-face{font-family:Barlow;src:url(fonts/Barlow-SemiBold.ttf);font-weight:600}
+@font-face{font-family:"Barlow Condensed";src:url(fonts/BarlowCondensed-SemiBold.ttf);font-weight:600}
+@font-face{font-family:"Barlow Condensed";src:url(fonts/BarlowCondensed-Bold.ttf);font-weight:700}
+@font-face{font-family:"Barlow Condensed";src:url(fonts/BarlowCondensed-ExtraBold.ttf);font-weight:800}
 :root{color-scheme:light dark;
 --bg:light-dark(#f2f3f5,#0f1115);--card:light-dark(#fff,#191c22);--ink:light-dark(#15171b,#eceef2);
 --mut:light-dark(#5b616c,#9aa1ad);--line:light-dark(#dfe2e7,#2a2e37);
 --s:#f2a900;--s-ink:#2a1d00;--a:#e8602c;--a-ink:#fff;--g:#2d3a8f;--g-ink:#fff;--i:light-dark(#d9dce2,#353a44);--i-ink:light-dark(#3a3f48,#d5d9e0);
---acc:#f2a900}
+--y:#2e7d32;--y-ink:#fff;--r:#8e24aa;--r-ink:#fff;--hol:#d32f2f;--acc:#f2a900}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-h1,h2,.big,.mon,.num{font-family:"Barlow Condensed",Barlow,sans-serif}
+h1,h2,.big,.mon{font-family:"Barlow Condensed",Barlow,sans-serif}
 .wrap{max-width:640px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
 .top{background:var(--slab,var(--s));color:var(--slab-ink,var(--s-ink));padding:calc(18px + env(safe-area-inset-top)) 0 22px;transition:background .3s}
 .top .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -28,20 +32,22 @@ h1,h2,.big,.mon,.num{font-family:"Barlow Condensed",Barlow,sans-serif}
 .date{font-size:15px;opacity:.85}
 .big{font-size:clamp(56px,17vw,88px);font-weight:800;line-height:.95;margin:14px 0 4px}
 .hrs{font-size:20px;font-weight:600}
+.holtop{margin-top:6px;font-weight:600;font-size:15px}
 .next{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
 .pill{background:rgba(0,0,0,.14);border-radius:999px;padding:6px 12px;font-size:15px;font-weight:600}
 section{display:none;padding:18px 0}section.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
-.mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.mon{font-size:28px;font-weight:700;margin:0}
-.ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;cursor:pointer}
+.mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px}
+.mon{font-size:28px;font-weight:700;margin:0;text-align:center}
+.ib{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;cursor:pointer}
 .wd,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .wd div{text-align:center;font-size:13px;color:var(--mut);font-weight:600;padding:4px 0}
 .day{position:relative;aspect-ratio:1/1.1;border:0;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;padding:0}
 .day .n{font:700 19px/1 "Barlow Condensed",sans-serif}.day .l{font-size:13px;font-weight:600;opacity:.85;margin-top:2px}
 .day.today{outline:3px solid var(--ink);outline-offset:1px}
 .day .dot{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:currentColor}
-.c-S{background:var(--s);color:var(--s-ink)}.c-A{background:var(--a);color:var(--a-ink)}.c-G{background:var(--g);color:var(--g-ink)}.c-I{background:var(--i);color:var(--i-ink)}
+.day.hol::before{content:"";position:absolute;top:0;left:0;border-top:14px solid var(--hol);border-right:14px solid transparent;border-top-left-radius:10px}
+.c-S{background:var(--s);color:var(--s-ink)}.c-A{background:var(--a);color:var(--a-ink)}.c-G{background:var(--g);color:var(--g-ink)}.c-I{background:var(--i);color:var(--i-ink)}.c-Y{background:var(--y);color:var(--y-ink)}.c-R{background:var(--r);color:var(--r-ink)}
 .leg{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:12px;font-size:14px;color:var(--mut)}
 .leg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--k)}
 .week{list-style:none;margin:0;padding:0}
@@ -49,20 +55,26 @@ section{display:none;padding:18px 0}section.on{display:block}
 .week li:first-child{border-top:0}
 .tag{min-width:84px;text-align:center;border-radius:8px;padding:5px 8px;font:700 17px/1.2 "Barlow Condensed",sans-serif}
 .week .d{flex:1}.week .t{color:var(--mut);font-size:15px;white-space:nowrap}
+.holtxt{color:var(--hol);font-size:14px;font-weight:600}
 h2{font-size:22px;margin:0 0 10px}
-.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:6px}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .stat div{background:var(--bg);border-radius:10px;padding:10px}
 .stat b{display:block;font:700 30px/1.1 "Barlow Condensed",sans-serif}.stat small{color:var(--mut);font-size:13px}
-.pay{font:800 clamp(40px,12vw,56px)/1 "Barlow Condensed",sans-serif;margin:4px 0}
+.pay{font:800 clamp(40px,12vw,56px)/1 "Barlow Condensed",sans-serif;margin:4px 0 10px}
+.lines{width:100%;border-collapse:collapse;font-size:15px}
+.lines td{padding:7px 0;border-top:1px solid var(--line)}.lines td:last-child{text-align:right;font-weight:600;white-space:nowrap}
 .mut{color:var(--mut);font-size:14px}
-.bar{display:grid;grid-template-columns:70px minmax(0,1fr) 40px;align-items:center;gap:10px;margin:8px 0;font-size:15px}
+.bar{display:grid;grid-template-columns:92px minmax(0,1fr) 40px;align-items:center;gap:10px;margin:8px 0;font-size:15px}
 .bar i{display:block;height:14px;border-radius:7px;background:var(--k)}.bar em{font-style:normal;text-align:right;font-weight:600}
+.meter{height:14px;border-radius:7px;background:var(--bg);overflow:hidden;margin:8px 0}.meter i{display:block;height:100%;background:var(--y)}
 label{display:block;font-size:14px;font-weight:600;color:var(--mut);margin:12px 0 5px}
 input,select,textarea{width:100%;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
 textarea{min-height:80px;resize:vertical}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .two,.three{display:grid;gap:10px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:1.2fr 1fr 1fr 0.8fr}
 .three .nm{align-self:end;padding-bottom:12px;font-weight:700}
+.tog{display:flex;align-items:center;gap:12px;margin:14px 0 4px;font-weight:600;color:var(--ink);font-size:16px}
+.tog input{width:24px;height:24px;min-height:0;accent-color:var(--g);flex:none}
 .btn{min-height:44px;border:0;border-radius:10px;padding:10px 16px;font:600 16px Barlow,sans-serif;cursor:pointer;background:var(--ink);color:var(--bg)}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.warn{background:#c62828;color:#fff}
@@ -85,6 +97,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .step{display:flex;align-items:center;gap:10px}.step input{text-align:center;max-width:100px}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 .toast.on{opacity:1}
+.app-only{display:none}.is-app .app-only{display:block}
 @media(max-width:400px){.three{grid-template-columns:1fr 1fr 1fr}.three .nm{grid-column:1/-1;padding:0;margin-top:8px}.stat b{font-size:24px}}
 </style>
 </head>
@@ -94,6 +107,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <div class="row"><span class="brand">Vardiyam</span><span class="date" id="tdate"></span></div>
     <div class="big" id="tname">—</div>
     <div class="hrs" id="thrs"></div>
+    <div class="holtop" id="thol"></div>
     <div class="next" id="tnext"></div>
   </div>
 </header>
@@ -105,7 +119,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <div class="wd"><div>Pt</div><div>Sa</div><div>Ça</div><div>Pe</div><div>Cu</div><div>Ct</div><div>Pz</div></div>
       <div class="grid" id="grid"></div>
       <div class="leg" id="leg"></div>
-      <p class="mut" style="margin:10px 0 0">Bir güne dokun: vardiyayı değiştir, fazla mesai ya da not ekle.</p>
+      <p class="mut" style="margin:10px 0 0">Bir güne dokun: vardiyayı değiştir, izin/rapor işaretle, fazla mesai ya da not ekle.</p>
     </div>
     <div class="card"><h2>Önümüzdeki 7 gün</h2><ul class="week" id="week"></ul></div>
   </section>
@@ -115,11 +129,23 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <div class="mnav"><button class="ib" id="prev2" aria-label="Önceki ay">‹</button><h1 class="mon" id="mlabel2"></h1><button class="ib" id="next2" aria-label="Sonraki ay">›</button></div>
       <div class="stat" id="stat"></div>
     </div>
-    <div class="card"><h2>Tahmini brüt kazanç</h2><div class="pay" id="pay"></div><p class="mut" id="payn"></p></div>
+    <div class="card"><h2>Tahmini kazanç</h2><div class="pay" id="pay"></div><table class="lines" id="lines"></table><p class="mut" id="payn"></p></div>
+    <div class="card"><h2 id="ltitle">Yıllık izin</h2><div class="meter"><i id="lbar"></i></div><p id="ltxt" style="margin:0"></p></div>
     <div class="card"><h2>Vardiya dağılımı</h2><div id="bars"></div></div>
   </section>
 
   <section id="v-set">
+    <div class="card app-only">
+      <h2>Bildirimler</h2>
+      <label class="tog"><input type="checkbox" id="nEve"> Bir gün önceden hatırlat</label>
+      <label for="eveT">Hatırlatma saati</label>
+      <input type="time" id="eveT">
+      <label class="tog"><input type="checkbox" id="nPre"> Vardiya başlamadan önce alarm</label>
+      <label for="preM">Ne kadar önce?</label>
+      <select id="preM"><option value="30">30 dakika</option><option value="45">45 dakika</option><option value="60">1 saat</option><option value="90">1,5 saat</option><option value="120">2 saat</option></select>
+      <p class="mut">İzin, yıllık izin ve rapor günlerinde bildirim gelmez. Uygulamayı açtığın her seferde önümüzdeki 30 gün yeniden kurulur.</p>
+      <p class="mut" style="margin-bottom:0"><b>Widget:</b> Ana ekranda boş bir yere basılı tut → Widget'lar → Vardiyam.</p>
+    </div>
     <div class="card">
       <h2>Vardiya düzeni</h2>
       <label for="preset">Hazır düzenler</label>
@@ -139,12 +165,16 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <div class="two">
         <div><label for="wage">Saat ücreti (₺)</label><input id="wage" type="number" inputmode="decimal" min="0" step="0.01" placeholder="örn. 125"></div>
         <div><label for="otm">Fazla mesai çarpanı</label><input id="otm" type="number" inputmode="decimal" min="1" step="0.05"></div>
+        <div><label for="holm">Tatilde çalışma çarpanı</label><input id="holm" type="number" inputmode="decimal" min="1" step="0.05"></div>
+        <div><label for="night">Gece zammı (%)</label><input id="night" type="number" inputmode="decimal" min="0" step="1"></div>
       </div>
-      <p class="mut">Hesap brüt tahmindir; kesintiler ve primler dahil değil.</p>
+      <p class="mut">Net saat ücretini girersen tahmin net, brüt girersen brüt çıkar. Kesinti ve primler dahil değil.</p>
+      <label for="leave">Yıllık izin hakkın (gün)</label>
+      <input id="leave" type="number" inputmode="numeric" min="0" step="1">
     </div>
     <div class="card">
       <h2>Yedek</h2>
-      <p class="mut" style="margin-top:0">Veriler sadece bu telefonda, bu tarayıcıda durur. Telefon değiştirirken yedeği kopyalayıp yeni telefonda yapıştır.</p>
+      <p class="mut" style="margin-top:0">Veriler sadece bu telefonda saklanır. Telefon değiştirirken yedeği kopyalayıp yeni telefonda yapıştır.</p>
       <div class="btns" style="margin-top:0"><button class="btn ghost" id="copy">Yedeği kopyala</button></div>
       <label for="imp">Yedeği yapıştır</label>
       <textarea id="imp" placeholder="Yedek kodunu buraya yapıştır"></textarea>
@@ -159,7 +189,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="stitle">
   <div class="panel">
-    <h2 id="stitle"></h2>
+    <h2 id="stitle" style="margin-bottom:4px"></h2>
+    <p class="holtxt" id="shol" style="margin:0 0 10px"></p>
     <div class="pick" id="pick"></div>
     <label for="ot">Fazla mesai (saat)</label>
     <div class="step"><button class="ib" id="otm1" aria-label="Azalt">−</button><input id="ot" type="number" inputmode="decimal" min="0" step="0.5"><button class="ib" id="otp1" aria-label="Arttır">+</button></div>
@@ -177,44 +208,88 @@ const KEY='vardiyam-v1';
 const AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const GUN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 const ORDER=['S','A','G','I'];
-const LET={S:'S',A:'A',G:'G',I:'İ'};
+const ALL=['S','A','G','I','Y','R'];
+const WORK=k=>k==='S'||k==='A'||k==='G';
+const LET={S:'S',A:'A',G:'G',I:'İ',Y:'Yİ',R:'R'};
+const COL={S:['#f2a900','#2a1d00'],A:['#e8602c','#ffffff'],G:['#2d3a8f','#ffffff'],I:['#4b515c','#ffffff'],Y:['#2e7d32','#ffffff'],R:['#8e24aa','#ffffff']};
 const PRESETS=[
   {n:"4'lü vardiya (2 sabah, 2 akşam, 2 gece, 2 izin)",c:'SSAAGGII',mon:false},
   {n:"3'lü haftalık dönüşüm (5 gün iş, 2 gün izin)",c:'SSSSSIIAAAAAIIGGGGGII',mon:true},
+  {n:"3'lü haftalık dönüşüm (6 gün iş, 1 gün izin)",c:'SSSSSSIAAAAAAIGGGGGGI',mon:true},
   {n:"2'li haftalık (sabah / akşam)",c:'SSSSSIIAAAAAII',mon:true},
   {n:'Sabit gündüz (hafta içi)',c:'SSSSSII',mon:true},
   {n:'12 saat (2 gündüz, 2 gece, 4 izin)',c:'SSGGIIII',mon:false,h12:true}
 ];
+/* Resmi tatiller (Diyanet takvimi 2026–2027). h: yarım gün (arife) */
+const HOL={};
+for(const y of [2026,2027]){
+  [['01-01','Yılbaşı'],['04-23','Ulusal Egemenlik ve Çocuk Bayramı'],['05-01','Emek ve Dayanışma Günü'],['05-19',"Atatürk'ü Anma, Gençlik ve Spor Bayramı"],['07-15','Demokrasi ve Milli Birlik Günü'],['08-30','Zafer Bayramı'],['10-28','Cumhuriyet Bayramı arifesi',1],['10-29','Cumhuriyet Bayramı']].forEach(([d,n,h])=>HOL[y+'-'+d]={n,h:!!h});
+}
+[['2026-03-19','Ramazan Bayramı arifesi',1],['2026-03-20','Ramazan Bayramı 1. gün'],['2026-03-21','Ramazan Bayramı 2. gün'],['2026-03-22','Ramazan Bayramı 3. gün'],
+ ['2026-05-26','Kurban Bayramı arifesi',1],['2026-05-27','Kurban Bayramı 1. gün'],['2026-05-28','Kurban Bayramı 2. gün'],['2026-05-29','Kurban Bayramı 3. gün'],['2026-05-30','Kurban Bayramı 4. gün'],
+ ['2027-03-08','Ramazan Bayramı arifesi',1],['2027-03-09','Ramazan Bayramı 1. gün'],['2027-03-10','Ramazan Bayramı 2. gün'],['2027-03-11','Ramazan Bayramı 3. gün'],
+ ['2027-05-15','Kurban Bayramı arifesi',1],['2027-05-16','Kurban Bayramı 1. gün'],['2027-05-17','Kurban Bayramı 2. gün'],['2027-05-18','Kurban Bayramı 3. gün']
+].forEach(([d,n,h])=>HOL[d]={n,h:!!h});
+HOL['2027-05-19']={n:"Kurban Bayramı 4. gün · 19 Mayıs",h:false};
+
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const dn=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
 const fromIso=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const today=new Date();const TODAY=iso(today);
+const hm=t=>{const[a,b]=String(t||'0:0').split(':').map(Number);return[a||0,b||0]};
+let today=new Date(),TODAY=iso(today);
 const monday=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const defTypes=()=>({S:{n:'Sabah',s:'08:00',e:'16:00',h:8},A:{n:'Akşam',s:'16:00',e:'00:00',h:8},G:{n:'Gece',s:'00:00',e:'08:00',h:8},I:{n:'İzin',s:'',e:'',h:0}});
-const defaults=()=>({types:defTypes(),cycle:'SSAAGGII'.split(''),start:TODAY,wage:'',otMul:1.5,ov:{}});
+const defTypes=()=>({S:{n:'Sabah',s:'08:00',e:'16:00',h:8},A:{n:'Akşam',s:'16:00',e:'00:00',h:8},G:{n:'Gece',s:'00:00',e:'08:00',h:8},I:{n:'İzin',s:'',e:'',h:0},Y:{n:'Yıllık izin',s:'',e:'',h:0},R:{n:'Rapor',s:'',e:'',h:0}});
+const defaults=()=>({types:defTypes(),cycle:'SSAAGGII'.split(''),start:TODAY,wage:'',otMul:1.5,holMul:2,night:0,leave:14,nEve:true,eveT:'20:00',nPre:true,preM:60,ov:{}});
 let st;
 try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){st=null}
 if(!st||!st.types||!Array.isArray(st.cycle))st=defaults();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+else{st=Object.assign(defaults(),st);st.types=Object.assign(defTypes(),st.types);st.ov=st.ov||{}}
+const IS_APP=!!window.VardiyamApp;
+if(IS_APP)document.body.classList.add('is-app');
 const money=v=>new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',maximumFractionDigits:0}).format(v);
 const numf=v=>new Intl.NumberFormat('tr-TR',{maximumFractionDigits:1}).format(v);
-const typeOf=s=>{const o=st.ov[s];if(o&&o.t)return o.t;const n=st.cycle.length;if(!n)return'I';return st.cycle[((dn(s)-dn(st.start))%n+n)%n]};
+const baseOf=s=>{const n=st.cycle.length;return n?st.cycle[((dn(s)-dn(st.start))%n+n)%n]:'I'};
+const typeOf=s=>{const o=st.ov[s];return o&&o.t?o.t:baseOf(s)};
 const tlabel=k=>st.types[k].n;
-const times=k=>k==='I'?'Dinlen':st.types[k].s+' – '+st.types[k].e;
+const times=k=>WORK(k)?st.types[k].s+' – '+st.types[k].e:'Dinlen';
 let vy=today.getFullYear(),vm=today.getMonth();
 
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1600)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}sync()};
+
+/* Uygulamaya (bildirim + widget) veri gönder */
+function sync(){
+  if(!IS_APP)return;
+  clearTimeout(sync.t);
+  sync.t=setTimeout(()=>{
+    const days={},notifs=[];let id=1;const now=Date.now();
+    for(let i=-1;i<=62;i++){
+      const d=new Date(today.getFullYear(),today.getMonth(),today.getDate()+i),s=iso(d),k=typeOf(s),t=st.types[k],h=HOL[s];
+      days[s]={n:k==='I'&&h&&!h.h?'Tatil':t.n,h:WORK(k)?t.s+' – '+t.e:(h?h.n:'Dinlen'),c:COL[k][0],tc:COL[k][1]};
+      if(i<0||i>30||!WORK(k))continue;
+      const[a,b]=hm(t.s),start=new Date(d.getFullYear(),d.getMonth(),d.getDate(),a,b).getTime();
+      const when=a<6?'Bu gece '+t.s+"'da":(start-now<864e5*1.5?'Yarın ':d.getDate()+' '+AY[d.getMonth()]+' ')+t.s+"'da";
+      const extra=h?' · '+h.n:'';
+      if(st.nEve){const[ea,eb]=hm(st.eveT);const at=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1,ea,eb).getTime();
+        if(at<start)notifs.push({id:id++,at,title:'Sıradaki vardiya: '+t.n,body:when+' başlıyor ('+t.s+' – '+t.e+')'+extra})}
+      if(st.nPre){const at=start-(+st.preM||60)*60000;
+        notifs.push({id:id++,at,title:t.n+' vardiyası yaklaşıyor',body:t.s+"'da başlıyor, "+(+st.preM||60)+' dakika kaldı'+extra})}
+    }
+    try{window.VardiyamApp.postMessage(JSON.stringify({days,notifs:notifs.filter(n=>n.at>now)}))}catch(e){}
+  },400);
+}
 
 function renderTop(){
-  const k=typeOf(TODAY);
+  const k=typeOf(TODAY),h=HOL[TODAY];
   const top=$('top');top.style.setProperty('--slab','var(--'+k.toLowerCase()+')');top.style.setProperty('--slab-ink','var(--'+k.toLowerCase()+'-ink)');
   $('tdate').textContent=today.getDate()+' '+AY[today.getMonth()]+' '+GUN[today.getDay()];
   $('tname').textContent=k==='I'?'Bugün izin':tlabel(k);
   const ot=(st.ov[TODAY]||{}).ot;
-  $('thrs').textContent=k==='I'?'Keyfine bak':times(k)+' · '+numf(st.types[k].h)+' saat'+(ot?' + '+numf(ot)+' fazla mesai':'');
+  $('thrs').textContent=WORK(k)?times(k)+' · '+numf(st.types[k].h)+' saat'+(ot?' + '+numf(ot)+' fazla mesai':''):(k==='R'?'Geçmiş olsun':'Keyfine bak');
+  $('thol').textContent=h?'Resmi tatil: '+h.n+(h.h?' (yarım gün)':''):'';
   const out=[];
-  for(let i=1;i<=2;i++){const d=new Date(today);d.setDate(d.getDate()+i);const kk=typeOf(iso(d));out.push('<span class="pill">'+(i===1?'Yarın':'Öbür gün')+': '+esc(tlabel(kk))+'</span>')}
+  for(let i=1;i<=2;i++){const d=new Date(today);d.setDate(d.getDate()+i);const kk=typeOf(iso(d));out.push('<span class="pill">'+(i===1?'Yarın':'Öbür gün')+': '+esc(tlabel(kk))+(WORK(kk)?' '+esc(st.types[kk].s):'')+'</span>')}
   $('tnext').innerHTML=out.join('');
 }
 
@@ -223,26 +298,40 @@ function renderCal(){
   const first=new Date(vy,vm,1),off=(first.getDay()+6)%7,days=new Date(vy,vm+1,0).getDate();
   let h='';for(let i=0;i<off;i++)h+='<div></div>';
   for(let d=1;d<=days;d++){
-    const s=iso(new Date(vy,vm,d)),k=typeOf(s),o=st.ov[s]||{};
-    h+='<button class="day c-'+k+(s===TODAY?' today':'')+'" data-d="'+s+'" aria-label="'+d+' '+AY[vm]+', '+esc(tlabel(k))+'"><span class="n">'+d+'</span><span class="l">'+LET[k]+'</span>'+((o.ot||o.note||o.t)?'<span class="dot"></span>':'')+'</button>';
+    const s=iso(new Date(vy,vm,d)),k=typeOf(s),o=st.ov[s]||{},hl=HOL[s];
+    h+='<button class="day c-'+k+(s===TODAY?' today':'')+(hl?' hol':'')+'" data-d="'+s+'" aria-label="'+d+' '+AY[vm]+', '+esc(tlabel(k))+(hl?', '+esc(hl.n):'')+'"><span class="n">'+d+'</span><span class="l">'+LET[k]+'</span>'+((o.ot||o.note||o.t)?'<span class="dot"></span>':'')+'</button>';
   }
   $('grid').innerHTML=h;
-  $('leg').innerHTML=ORDER.map(k=>'<span style="--k:var(--'+k.toLowerCase()+')">'+esc(tlabel(k))+'</span>').join('')+'<span style="--k:currentColor">Noktalı: değişiklik / not</span>';
+  $('leg').innerHTML=ALL.map(k=>'<span style="--k:var(--'+k.toLowerCase()+')">'+esc(tlabel(k))+'</span>').join('')+'<span style="--k:var(--hol)">Resmi tatil</span>';
   let w='';
-  for(let i=0;i<7;i++){const d=new Date(today);d.setDate(d.getDate()+i);const s=iso(d),k=typeOf(s),o=st.ov[s]||{};
-    w+='<li><span class="tag c-'+k+'">'+esc(tlabel(k))+'</span><span class="d">'+(i===0?'Bugün':i===1?'Yarın':GUN[d.getDay()])+' <span class="mut">'+d.getDate()+' '+AY[d.getMonth()]+'</span>'+(o.note?'<br><span class="mut">'+esc(o.note)+'</span>':'')+'</span><span class="t">'+times(k)+'</span></li>'}
+  for(let i=0;i<7;i++){const d=new Date(today);d.setDate(d.getDate()+i);const s=iso(d),k=typeOf(s),o=st.ov[s]||{},hl=HOL[s];
+    w+='<li><span class="tag c-'+k+'">'+esc(tlabel(k))+'</span><span class="d">'+(i===0?'Bugün':i===1?'Yarın':GUN[d.getDay()])+' <span class="mut">'+d.getDate()+' '+AY[d.getMonth()]+'</span>'+(hl?'<br><span class="holtxt">'+esc(hl.n)+'</span>':'')+(o.note?'<br><span class="mut">'+esc(o.note)+'</span>':'')+'</span><span class="t">'+times(k)+'</span></li>'}
   $('week').innerHTML=w;
 }
 
 function renderSum(){
-  const days=new Date(vy,vm+1,0).getDate(),cnt={S:0,A:0,G:0,I:0};let hrs=0,ot=0;
-  for(let d=1;d<=days;d++){const s=iso(new Date(vy,vm,d)),k=typeOf(s);cnt[k]++;hrs+=+st.types[k].h||0;ot+=+(st.ov[s]||{}).ot||0}
-  const work=days-cnt.I;
+  const days=new Date(vy,vm+1,0).getDate(),cnt={S:0,A:0,G:0,I:0,Y:0,R:0};let hrs=0,ot=0,holH=0,nightH=0;
+  for(let d=1;d<=days;d++){
+    const s=iso(new Date(vy,vm,d)),k=typeOf(s),h=+st.types[k].h||0,hl=HOL[s];cnt[k]++;
+    if(!WORK(k)){ot+=+(st.ov[s]||{}).ot||0;continue}
+    hrs+=h;ot+=+(st.ov[s]||{}).ot||0;if(k==='G')nightH+=h;if(hl)holH+=hl.h?h/2:h;
+  }
+  const work=cnt.S+cnt.A+cnt.G;
   $('stat').innerHTML='<div><b>'+work+'</b><small>iş günü</small></div><div><b>'+numf(hrs)+'</b><small>normal saat</small></div><div><b>'+numf(ot)+'</b><small>fazla mesai saati</small></div>';
-  const w=parseFloat(st.wage),m=parseFloat(st.otMul)||1.5;
-  if(w>0){$('pay').textContent=money(hrs*w+ot*w*m);$('payn').textContent=numf(hrs)+' saat × '+money(w)+' + '+numf(ot)+' fazla mesai saati × '+numf(m)+' kat. Kesintiler dahil değil.'}
-  else{$('pay').textContent='—';$('payn').textContent='Kazancı görmek için Ayarlar’dan saat ücretini gir.'}
-  $('bars').innerHTML=ORDER.map(k=>'<div class="bar" style="--k:var(--'+k.toLowerCase()+')"><span>'+esc(tlabel(k))+'</span><i style="width:'+(cnt[k]/days*100).toFixed(1)+'%"></i><em>'+cnt[k]+'</em></div>').join('');
+  const w=parseFloat(st.wage),m=parseFloat(st.otMul)||1.5,hm2=parseFloat(st.holMul)||2,np=parseFloat(st.night)||0;
+  if(w>0){
+    const L=[['Normal çalışma',hrs*w,numf(hrs)+' saat'],['Fazla mesai',ot*w*m,numf(ot)+' saat × '+numf(m)],['Resmi tatil mesaisi',holH*w*(hm2-1),numf(holH)+' saat, ek ×'+numf(hm2-1)],['Gece zammı',nightH*w*np/100,numf(nightH)+' saat × %'+numf(np)]].filter(r=>r[1]>0||r[0]==='Normal çalışma');
+    $('pay').textContent=money(L.reduce((a,r)=>a+r[1],0));
+    $('lines').innerHTML=L.map(r=>'<tr><td>'+r[0]+' <span class="mut">'+r[2]+'</span></td><td>'+money(r[1])+'</td></tr>').join('');
+    $('payn').textContent='Tahmindir; vergi, SGK kesintisi ve primler dahil değil.';
+  }else{$('pay').textContent='—';$('lines').innerHTML='';$('payn').textContent='Kazancı görmek için Ayarlar’dan saat ücretini gir.'}
+  let used=0;const y=vy;
+  for(const s in st.ov)if(s.startsWith(y+'-')&&st.ov[s].t==='Y')used++;
+  const total=parseInt(st.leave)||0,left=Math.max(0,total-used);
+  $('ltitle').textContent='Yıllık izin '+y;
+  $('lbar').style.width=(total?Math.min(100,used/total*100):0)+'%';
+  $('ltxt').innerHTML='<b>'+used+'</b> gün kullandın, <b>'+left+'</b> gün kaldı <span class="mut">(hak: '+total+' gün)</span>';
+  $('bars').innerHTML=ALL.filter(k=>cnt[k]||ORDER.includes(k)).map(k=>'<div class="bar" style="--k:var(--'+k.toLowerCase()+')"><span>'+esc(tlabel(k))+'</span><i style="width:'+(cnt[k]/days*100).toFixed(1)+'%"></i><em>'+cnt[k]+'</em></div>').join('');
 }
 
 function renderSet(){
@@ -250,40 +339,38 @@ function renderSet(){
   renderChips();
   $('start').value=st.start;
   $('times').innerHTML=['S','A','G'].map(k=>{const t=st.types[k];return '<div class="three"><span class="nm">'+esc(t.n)+'</span><div><label for="s-'+k+'">Başlangıç</label><input type="time" id="s-'+k+'" data-k="'+k+'" data-f="s" value="'+esc(t.s)+'"></div><div><label for="e-'+k+'">Bitiş</label><input type="time" id="e-'+k+'" data-k="'+k+'" data-f="e" value="'+esc(t.e)+'"></div><div><label for="h-'+k+'">Saat</label><input type="number" inputmode="decimal" min="0" step="0.5" id="h-'+k+'" data-k="'+k+'" data-f="h" value="'+esc(t.h)+'"></div></div>'}).join('');
-  $('wage').value=st.wage;$('otm').value=st.otMul;
+  $('wage').value=st.wage;$('otm').value=st.otMul;$('holm').value=st.holMul;$('night').value=st.night;$('leave').value=st.leave;
+  $('nEve').checked=!!st.nEve;$('eveT').value=st.eveT;$('nPre').checked=!!st.nPre;$('preM').value=String(st.preM);
 }
 function renderChips(){
   $('chips').innerHTML=st.cycle.map((k,i)=>'<button class="chip c-'+k+'" data-i="'+i+'" aria-label="'+(i+1)+'. gün: '+esc(tlabel(k))+'">'+LET[k]+'</button>').join('');
 }
 function all(){renderTop();renderCal();renderSum()}
 
-/* tabs */
-document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
-  document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.v));
-  window.scrollTo(0,0);
-}));
+/* sekmeler */
+const tab=v=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===v));window.scrollTo(0,0)};
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.v)));
 const shift=n=>{vm+=n;if(vm<0){vm=11;vy--}if(vm>11){vm=0;vy++}renderCal();renderSum()};
 $('prev').onclick=$('prev2').onclick=()=>shift(-1);
 $('nextm').onclick=$('next2').onclick=()=>shift(1);
 
-/* day sheet */
+/* gün paneli */
 let cur=null,pickT=null;
 function openDay(s){
-  cur=s;const d=fromIso(s),o=st.ov[s]||{};pickT=o.t||null;
+  cur=s;const d=fromIso(s),o=st.ov[s]||{},hl=HOL[s];pickT=o.t||null;
   $('stitle').textContent=d.getDate()+' '+AY[d.getMonth()]+' '+GUN[d.getDay()];
+  $('shol').textContent=hl?'Resmi tatil: '+hl.n+(hl.h?' (yarım gün)':''):'';
   $('ot').value=o.ot||0;$('note').value=o.note||'';drawPick();
   $('sheet').classList.add('on');
 }
 function drawPick(){
-  const auto=st.ov[cur]&&st.ov[cur].t?null:typeOf(cur);
-  const base=(()=>{const n=st.cycle.length;return n?st.cycle[((dn(cur)-dn(st.start))%n+n)%n]:'I'})();
-  $('pick').innerHTML=ORDER.map(k=>'<button class="c-'+k+(pickT===k?' sel':'')+'" data-t="'+k+'">'+esc(tlabel(k))+'</button>').join('')+'<button class="auto'+(pickT===null?' sel':'')+'" data-t="">Düzene göre ('+esc(tlabel(base))+')</button>';
+  $('pick').innerHTML=ALL.map(k=>'<button class="c-'+k+(pickT===k?' sel':'')+'" data-t="'+k+'">'+esc(tlabel(k))+'</button>').join('')+'<button class="auto'+(pickT===null?' sel':'')+'" data-t="">Düzene göre ('+esc(tlabel(baseOf(cur)))+')</button>';
 }
 $('grid').addEventListener('click',e=>{const b=e.target.closest('.day');if(b)openDay(b.dataset.d)});
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pickT=b.dataset.t||null;drawPick()});
 $('otm1').onclick=()=>{$('ot').value=Math.max(0,(parseFloat($('ot').value)||0)-0.5)};
 $('otp1').onclick=()=>{$('ot').value=(parseFloat($('ot').value)||0)+0.5};
+const sheetOpen=()=>$('sheet').classList.contains('on');
 const closeSheet=()=>$('sheet').classList.remove('on');
 $('close').onclick=closeSheet;
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
@@ -293,12 +380,15 @@ $('save').onclick=()=>{
   if(Object.keys(o).length)st.ov[cur]=o;else delete st.ov[cur];
   save();all();closeSheet();toast('Kaydedildi');
 };
+/* Android geri tuşu */
+window.appBack=()=>{if(sheetOpen()){closeSheet();return true}if(!$('v-cal').classList.contains('on')){tab('v-cal');return true}return false};
 
-/* settings */
+/* ayarlar */
 $('apply').onclick=()=>{
   const p=PRESETS[+$('preset').value];st.cycle=p.c.split('');st.start=iso(p.mon?monday(today):today);
+  const d=defTypes();
   if(p.h12){st.types.S={n:'Gündüz',s:'08:00',e:'20:00',h:12};st.types.G={n:'Gece',s:'20:00',e:'08:00',h:12}}
-  else{const d=defTypes();st.types.S=d.S;st.types.G=d.G}
+  else{st.types.S=d.S;st.types.G=d.G}
   save();renderSet();all();toast('Düzen uygulandı');
 };
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i;st.cycle[i]=ORDER[(ORDER.indexOf(st.cycle[i])+1)%4];save();renderChips();all()});
@@ -306,15 +396,22 @@ $('addc').onclick=()=>{if(st.cycle.length<60){st.cycle.push('S');save();renderCh
 $('delc').onclick=()=>{if(st.cycle.length>1){st.cycle.pop();save();renderChips();all()}};
 $('start').onchange=e=>{if(e.target.value){st.start=e.target.value;save();all()}};
 $('times').addEventListener('change',e=>{const t=e.target;if(!t.dataset.k)return;st.types[t.dataset.k][t.dataset.f]=t.dataset.f==='h'?(parseFloat(t.value)||0):t.value;save();all()});
-$('wage').oninput=e=>{st.wage=e.target.value;save();renderSum()};
-$('otm').oninput=e=>{st.otMul=parseFloat(e.target.value)||1.5;save();renderSum()};
-$('copy').onclick=async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(st))));try{await navigator.clipboard.writeText(code);toast('Yedek kopyalandı')}catch(e){$('imp').value=code;$('imp').select();toast('Kutudaki kodu elle kopyala')}};
-$('load').onclick=()=>{try{const v=JSON.parse(decodeURIComponent(escape(atob($('imp').value.trim()))));if(!v.types||!Array.isArray(v.cycle))throw 0;st=v;st.ov=st.ov||{};save();renderSet();all();$('imp').value='';toast('Yedek yüklendi')}catch(e){toast('Kod geçersiz')}};
+const bindNum=(id,key,def)=>{$(id).oninput=e=>{st[key]=e.target.value===''?def:e.target.value;save();renderSum()}};
+bindNum('wage','wage','');bindNum('otm','otMul',1.5);bindNum('holm','holMul',2);bindNum('night','night',0);bindNum('leave','leave',0);
+$('nEve').onchange=e=>{st.nEve=e.target.checked;save()};
+$('nPre').onchange=e=>{st.nPre=e.target.checked;save()};
+$('eveT').onchange=e=>{if(e.target.value){st.eveT=e.target.value;save()}};
+$('preM').onchange=e=>{st.preM=+e.target.value;save()};
+$('copy').onclick=async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(st))));try{await navigator.clipboard.writeText(code);toast('Yedek kopyalandı')}catch(e){$('imp').value=code;$('imp').focus();$('imp').select();toast('Kutudaki kodu elle kopyala')}};
+$('load').onclick=()=>{try{const v=JSON.parse(decodeURIComponent(escape(atob($('imp').value.trim()))));if(!v.types||!Array.isArray(v.cycle))throw 0;st=Object.assign(defaults(),v);st.types=Object.assign(defTypes(),v.types);st.ov=st.ov||{};save();renderSet();all();$('imp').value='';toast('Yedek yüklendi')}catch(e){toast('Kod geçersiz')}};
 let armed=false;
 $('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Emin misin? Tekrar dokun';setTimeout(()=>{armed=false;$('reset').textContent='Her şeyi sıfırla'},3000);return}
   armed=false;st=defaults();save();renderSet();all();$('reset').textContent='Her şeyi sıfırla';toast('Sıfırlandı')};
 
-renderSet();all();
+/* gece yarısı geçince ekranı yenile */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&iso(new Date())!==TODAY){today=new Date();TODAY=iso(today);vy=today.getFullYear();vm=today.getMonth();all();sync()}});
+
+renderSet();all();sync();
 }
 </script>
 </body>
