@@ -3,6 +3,9 @@ name: APK derle
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'kuran/**'
+      - '.github/workflows/kuran.yml'
   workflow_dispatch:
 
 permissions:

@@ -1,0 +1,158 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/data/latest_all.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
+import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
+
+final FlutterLocalNotificationsPlugin notifications = FlutterLocalNotificationsPlugin();
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  tzdata.initializeTimeZones();
+  try {
+    await notifications.initialize(
+      const InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      ),
+    );
+  } catch (e) {
+    debugPrint('Bildirim başlatılamadı: $e');
+  }
+  runApp(const KuranApp());
+}
+
+class KuranApp extends StatelessWidget {
+  const KuranApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: "Kur'an-ı Kerim",
+      home: HomePage(),
+    );
+  }
+}
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  late final WebViewController _controller;
+  bool _permissionAsked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..addJavaScriptChannel(
+        'VardiyamApp',
+        onMessageReceived: (JavaScriptMessage message) => _sync(message.message),
+      );
+    final platform = _controller.platform;
+    if (platform is AndroidWebViewController) {
+      platform.setMediaPlaybackRequiresUserGesture(false);
+    }
+    _controller.loadFlutterAsset('assets/index.html');
+  }
+
+  AndroidNotificationDetails _details(String channel, String body) {
+    final ezan = channel == 'ezan';
+    return AndroidNotificationDetails(
+      ezan ? 'ezan' : 'ayet',
+      ezan ? 'Ezan vakitleri' : 'Günün ayeti',
+      channelDescription: ezan ? 'Namaz vakti bildirimleri' : 'Her gün bir ayet',
+      importance: ezan ? Importance.max : Importance.defaultImportance,
+      priority: ezan ? Priority.high : Priority.defaultPriority,
+      styleInformation: BigTextStyleInformation(body),
+    );
+  }
+
+  Future<void> _sync(String raw) async {
+    Map<String, dynamic> data;
+    try {
+      data = jsonDecode(raw) as Map<String, dynamic>;
+    } catch (_) {
+      return;
+    }
+    final android = notifications.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    final list = (data['notifs'] as List?) ?? const [];
+    if (!_permissionAsked && list.isNotEmpty) {
+      _permissionAsked = true;
+      try {
+        await android?.requestNotificationsPermission();
+      } catch (_) {}
+    }
+    try {
+      await notifications.cancelAll();
+    } catch (_) {}
+
+    final now = DateTime.now().millisecondsSinceEpoch;
+    for (final item in list) {
+      final n = item as Map<String, dynamic>;
+      final at = (n['at'] as num).toInt();
+      if (at <= now) continue;
+      final when = tz.TZDateTime.fromMillisecondsSinceEpoch(tz.UTC, at);
+      final id = (n['id'] as num).toInt();
+      final title = n['title'] as String;
+      final body = n['body'] as String;
+      final details = NotificationDetails(android: _details((n['ch'] as String?) ?? 'ayet', body));
+      try {
+        await notifications.zonedSchedule(
+          id,
+          title,
+          body,
+          when,
+          details,
+          androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        );
+      } catch (_) {
+        try {
+          await notifications.zonedSchedule(
+            id,
+            title,
+            body,
+            when,
+            details,
+            androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          );
+        } catch (e) {
+          debugPrint('Bildirim kurulamadı: $e');
+        }
+      }
+    }
+  }
+
+  Future<void> _onBack() async {
+    try {
+      final result = await _controller
+          .runJavaScriptReturningResult('window.appBack ? window.appBack() : false');
+      if (result.toString() == 'true') return;
+    } catch (_) {}
+    SystemNavigator.pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _onBack();
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xFF0F4D3A),
+        body: SafeArea(child: WebViewWidget(controller: _controller)),
+      ),
+    );
+  }
+}
