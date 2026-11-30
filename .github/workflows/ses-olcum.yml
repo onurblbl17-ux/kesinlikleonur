@@ -43,10 +43,9 @@ jobs:
             adb install -r build/app/outputs/flutter-apk/app-release.apk
             adb logcat -c
             adb shell am start -n com.kesinlikleonur.kuran/.MainActivity
-            sleep 150
+            sleep 170
             adb logcat -d | grep -E "SESPROBE" | head -40 || true
             adb shell ls -la /sdcard/Android/data/com.kesinlikleonur.kuran/files/ || true
             adb shell ls -la /sdcard/Music/ || true
-            mkdir -p probe && adb pull /sdcard/Android/data/com.kesinlikleonur.kuran/files/ probe/ || true
-            find probe -name "*.wav" -exec cp {} probe/ \; || true
+            mkdir -p probe && for f in $(adb shell ls /sdcard/Music/ | tr -d '\r' | grep probe_); do adb pull "/sdcard/Music/$f" probe/ ; done || true
             python3 tool/pitch.py probe || true

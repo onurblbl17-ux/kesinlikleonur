@@ -78,6 +78,7 @@ Future<void> _probeVoices() async {
         await tts.synthesizeToFile(
             "Rahmân ve Rahîm olan Allah'ın adıyla. Hamd, âlemlerin Rabbi olan Allah'a mahsustur.",
             'probe_$name.wav');
+        await Future.delayed(const Duration(seconds: 6));
         debugPrint('SESPROBE ok=$name');
       } catch (e) {
         debugPrint('SESPROBE fail=$name $e');
